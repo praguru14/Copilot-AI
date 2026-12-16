@@ -1,0 +1,554 @@
+[
+  {
+    "title": "ML workflow",
+    "theory": "A supervised model learns a mapping from features to labels. Split before fitting preprocessing; otherwise test information leaks. Use a baseline and choose metrics according to the cost of errors.",
+    "code": "from sklearn.datasets import load_breast_cancer\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.pipeline import make_pipeline\nfrom sklearn.preprocessing import StandardScaler\nfrom sklearn.linear_model import LogisticRegression\nX,y=load_breast_cancer(return_X_y=True)\na,b,c,d=train_test_split(X,y,test_size=.2,random_state=42,stratify=y)\nm=make_pipeline(StandardScaler(),LogisticRegression(max_iter=1000)).fit(a,c)\nprint(m.score(b,d))",
+    "tasks": [
+      "Inspect class balance",
+      "Build majority baseline",
+      "Train logistic regression",
+      "Compare precision and recall",
+      "Test leakage by moving scaling inside pipeline",
+      "Write a reproducible evaluation report"
+    ],
+    "qa": [
+      [
+        "Why split before preprocessing?",
+        "To prevent information from the test set influencing fitted transformations."
+      ],
+      [
+        "Why not accuracy alone?",
+        "It can conceal minority-class errors."
+      ]
+    ]
+  },
+  {
+    "title": "Math and optimization",
+    "theory": "A vector represents features; dot products measure alignment. Gradient descent updates parameters opposite the derivative of loss. Learning rate controls step size; excessive steps can diverge.",
+    "code": "import numpy as np\nx=np.array([1.,2.,3.]); y=2*x\nw=0.\nfor _ in range(100):\n    w-=.05*2*np.mean(x*(w*x-y))\nassert abs(w-2)<.01",
+    "tasks": [
+      "Calculate dot products manually",
+      "Implement mean squared error",
+      "Derive its gradient",
+      "Check gradient numerically",
+      "Compare three learning rates",
+      "Explain convergence using a loss table"
+    ],
+    "qa": [
+      [
+        "What is a gradient?",
+        "A vector of partial derivatives."
+      ],
+      [
+        "Why normalize features?",
+        "To improve conditioning and make optimization steps more comparable."
+      ]
+    ]
+  },
+  {
+    "title": "PyTorch",
+    "theory": "Tensors carry shape and dtype. Autograd records differentiable operations; backward accumulates gradients. Clear gradients each step and use evaluation mode for inference.",
+    "code": "import torch\nx=torch.tensor([[1.],[2.],[3.]])\ny=2*x\nm=torch.nn.Linear(1,1)\no=torch.optim.SGD(m.parameters(),lr=.05)\nfor _ in range(200):\n    o.zero_grad(); loss=((m(x)-y)**2).mean(); loss.backward(); o.step()\nprint(m(x).detach())",
+    "tasks": [
+      "Inspect tensor shapes",
+      "Implement a linear layer",
+      "Train a two-layer classifier",
+      "Compare train and validation loss",
+      "Save and reload weights",
+      "Test inference with no_grad"
+    ],
+    "qa": [
+      [
+        "Why zero_grad?",
+        "Gradients accumulate by default."
+      ],
+      [
+        "What does eval do?",
+        "Changes behavior of modules such as dropout and batch normalization."
+      ]
+    ]
+  },
+  {
+    "title": "Transformers",
+    "theory": "Attention weights are softmax of scaled query-key dot products; values are combined using those weights. Causal masks prevent access to future tokens. Tokenization maps text to discrete IDs.",
+    "code": "import torch\nq=torch.randn(4,8); k=torch.randn(4,8); v=torch.randn(4,8)\ns=q@k.T/(8**.5)\ns=s.masked_fill(torch.triu(torch.ones(4,4,dtype=torch.bool),1),float('-inf'))\na=s.softmax(-1)\nassert torch.allclose(a.sum(-1),torch.ones(4))\nprint(a@v)",
+    "tasks": [
+      "Implement character tokenization",
+      "Calculate attention shapes",
+      "Implement causal masking",
+      "Compare masked and unmasked outputs",
+      "Load a cached tiny transformer",
+      "Document context and memory limits"
+    ],
+    "qa": [
+      [
+        "Why divide by sqrt(d)?",
+        "To control dot-product variance and softmax saturation."
+      ],
+      [
+        "Why causal masking?",
+        "To prevent future-token leakage during autoregressive training."
+      ]
+    ]
+  },
+  {
+    "title": "LLM interfaces",
+    "theory": "An LLM predicts token distributions. Structured output is still untrusted data: validate schema, enforce limits and handle refusal or malformed output. Separate provider adapters from application logic.",
+    "code": "import json\nfrom pydantic import BaseModel\nclass Result(BaseModel):\n    category: str\n    confidence: float\nr=Result.model_validate_json('{\"category\":\"invoice\",\"confidence\":0.8}')\nassert 0<=r.confidence<=1",
+    "tasks": [
+      "Design a provider interface",
+      "Build a deterministic fake provider",
+      "Validate structured output",
+      "Handle malformed responses",
+      "Implement bounded retries",
+      "Compare local and hosted inference contracts"
+    ],
+    "qa": [
+      [
+        "Why validate output?",
+        "Model text is probabilistic and may violate contracts."
+      ],
+      [
+        "What is temperature?",
+        "A parameter controlling sampling distribution sharpness."
+      ]
+    ]
+  },
+  {
+    "title": "Embeddings",
+    "theory": "Embeddings encode items as vectors; cosine similarity compares direction. Retrieval quality depends on model, chunking and domain. Normalize vectors and handle zero norms.",
+    "code": "import numpy as np\ndef cosine(a,b):\n    n=np.linalg.norm(a)*np.linalg.norm(b)\n    return float(a@b/n) if n else 0.\nassert cosine(np.array([1,0]),np.array([2,0]))==1",
+    "tasks": [
+      "Implement cosine similarity",
+      "Create a tiny corpus",
+      "Rank documents by vector score",
+      "Compare lexical and semantic retrieval",
+      "Test zero vectors",
+      "Measure recall at 3"
+    ],
+    "qa": [
+      [
+        "What is recall@k?",
+        "Fraction of relevant items retrieved among the first k."
+      ],
+      [
+        "Why normalize?",
+        "To make dot product equivalent to cosine for unit vectors."
+      ]
+    ]
+  },
+  {
+    "title": "RAG",
+    "theory": "Retrieval augmented generation retrieves evidence before generation. Chunk boundaries, metadata and access control affect results. A citation should refer to evidence actually used.",
+    "code": "docs=['refund within 30 days','password reset by admin','invoice due in 15 days']\ndef retrieve(q):\n    return sorted(docs,key=lambda d:len(set(q.lower().split())&set(d.split())),reverse=True)[:2]\nassert retrieve('refund')[0]==docs[0]",
+    "tasks": [
+      "Create document IDs and metadata",
+      "Chunk a text corpus",
+      "Implement lexical retrieval",
+      "Add vector retrieval",
+      "Build cited answers with fake model",
+      "Test unanswerable questions"
+    ],
+    "qa": [
+      [
+        "Why chunk documents?",
+        "To retrieve focused evidence within context limits."
+      ],
+      [
+        "When abstain?",
+        "When authorized evidence is insufficient."
+      ]
+    ]
+  },
+  {
+    "title": "Advanced retrieval",
+    "theory": "Hybrid retrieval combines lexical and semantic ranking. Reciprocal rank fusion combines ranks without assuming comparable scores. Reranking trades latency for relevance.",
+    "code": "from collections import defaultdict\ndef rrf(rankings,k=60):\n    s=defaultdict(float)\n    for ranking in rankings:\n        for i,d in enumerate(ranking,1): s[d]+=1/(k+i)\n    return sorted(s,key=s.get,reverse=True)\nassert rrf([['a','b'],['b','c']])[0]=='b'",
+    "tasks": [
+      "Build BM25 or lexical baseline",
+      "Add pgvector schema and query",
+      "Implement RRF",
+      "Add reranking adapter",
+      "Measure MRR and recall",
+      "Compare latency and quality"
+    ],
+    "qa": [
+      [
+        "Why hybrid?",
+        "Exact terms and semantic matches complement each other."
+      ],
+      [
+        "What is MRR?",
+        "Mean reciprocal rank of the first relevant result."
+      ]
+    ]
+  },
+  {
+    "title": "Tool calling",
+    "theory": "Tool calls are proposals, not authorization. Validate arguments, check permissions and execute only allowlisted functions. Bound iterations and handle failures.",
+    "code": "def add(a,b): return a+b\ndef dispatch(name,args):\n    if name!='add' or set(args)!={'a','b'}: raise ValueError('denied')\n    if not all(type(v)==int for v in args.values()): raise ValueError('invalid')\n    return add(**args)\nassert dispatch('add',{'a':2,'b':3})==5",
+    "tasks": [
+      "Define JSON tool schema",
+      "Implement dispatcher",
+      "Reject unknown tools",
+      "Simulate tool failures",
+      "Add iteration budget",
+      "Test unauthorized calls"
+    ],
+    "qa": [
+      [
+        "Who authorizes a tool?",
+        "The application policy, not the model."
+      ],
+      [
+        "Why bound loops?",
+        "To limit cost and runaway execution."
+      ]
+    ]
+  },
+  {
+    "title": "Stateful agents",
+    "theory": "A workflow is a graph of state transitions. Explicit state makes retries and checkpoints inspectable. Deterministic routing is preferable when rules are known.",
+    "code": "def route(state):\n    if state['steps']>=3: return 'stop'\n    return 'approve' if state['write'] else 'read'\nassert route({'steps':0,'write':True})=='approve'",
+    "tasks": [
+      "Define typed state",
+      "Implement conditional routing",
+      "Build LangGraph equivalent",
+      "Persist checkpoints",
+      "Resume after failure",
+      "Test termination"
+    ],
+    "qa": [
+      [
+        "Why checkpoint?",
+        "To resume and inspect execution."
+      ],
+      [
+        "When use a workflow instead of an agent?",
+        "When steps and decisions are predictable."
+      ]
+    ]
+  },
+  {
+    "title": "MCP",
+    "theory": "Model Context Protocol standardizes client-server access to tools, resources and prompts. Transport and authentication do not replace authorization of each operation.",
+    "code": "def list_tools():\n    return [{'name':'lookup','inputSchema':{'type':'object','properties':{'id':{'type':'string'}},'required':['id']}}]\nassert list_tools()[0]['name']=='lookup'",
+    "tasks": [
+      "Sketch client-server message flow",
+      "Define a read-only tool",
+      "Implement a local MCP server using installed SDK",
+      "Connect a client",
+      "Enforce per-user authorization",
+      "Test invalid arguments"
+    ],
+    "qa": [
+      [
+        "What is MCP?",
+        "A protocol for exposing context and capabilities to AI applications."
+      ],
+      [
+        "Is MCP itself an agent?",
+        "No, orchestration is separate."
+      ]
+    ]
+  },
+  {
+    "title": "Reliable agent workflows",
+    "theory": "Side effects require idempotency and approval. A repeated request must not duplicate a committed action. Durable production implementations need atomic storage.",
+    "code": "seen={}\ndef execute(key,approved):\n    if not approved: raise PermissionError()\n    if key not in seen: seen[key]='created'\n    return seen[key]\nassert execute('x',True)==execute('x',True)",
+    "tasks": [
+      "Define approval state",
+      "Implement idempotency keys",
+      "Simulate duplicate events",
+      "Add timeout handling",
+      "Add audit events",
+      "Demo agent with human approval"
+    ],
+    "qa": [
+      [
+        "Why idempotency?",
+        "Retries must not duplicate side effects."
+      ],
+      [
+        "Why audit?",
+        "To trace decisions and actions."
+      ]
+    ]
+  },
+  {
+    "title": "Fine-tuning data",
+    "theory": "Fine-tuning changes model parameters using examples. It is useful for behavior and format, not a reliable replacement for current factual retrieval. Deduplicate before splitting.",
+    "code": "import json\nrows=[{'prompt':'Classify invoice','answer':'invoice'},{'prompt':'Classify letter','answer':'letter'}]\nassert len({r['prompt'] for r in rows})==len(rows)\nprint('\n'.join(map(json.dumps,rows)))",
+    "tasks": [
+      "Define task and baseline",
+      "Create synthetic examples",
+      "Deduplicate dataset",
+      "Split by source group",
+      "Format chat training records",
+      "Define held-out metrics"
+    ],
+    "qa": [
+      [
+        "When prefer RAG?",
+        "For changing facts and traceable evidence."
+      ],
+      [
+        "Why group split?",
+        "To avoid near-duplicate leakage."
+      ]
+    ]
+  },
+  {
+    "title": "LoRA",
+    "theory": "Low-rank adaptation freezes base weights and learns a small update BA. Rank controls capacity and parameter count. QLoRA uses a quantized frozen base with trainable adapters.",
+    "code": "import torch\nW=torch.randn(8,8); A=torch.randn(2,8,requires_grad=True); B=torch.zeros(8,2,requires_grad=True)\nx=torch.randn(1,8)\ny=x@(W+B@A).T\ny.sum().backward()\nassert B.grad is not None",
+    "tasks": [
+      "Count full and adapter parameters",
+      "Implement low-rank update",
+      "Train adapter on toy task",
+      "Configure PEFT for cached model",
+      "Compare held-out results",
+      "Save adapter and document hardware"
+    ],
+    "qa": [
+      [
+        "Why freeze base?",
+        "To reduce trainable parameters and optimizer memory."
+      ],
+      [
+        "What is QLoRA?",
+        "LoRA training with a quantized frozen base model."
+      ]
+    ]
+  },
+  {
+    "title": "Quantization",
+    "theory": "Quantization approximates weights using fewer bits. It can reduce memory but quality and speed depend on hardware, kernels and calibration. Measure rather than assume improvement.",
+    "code": "import numpy as np\nw=np.array([-.9,.1,.8]); scale=max(abs(w))/127\nq=np.round(w/scale).astype(np.int8)\nassert np.max(abs(w-q.astype(float)*scale))<=scale/2+1e-8",
+    "tasks": [
+      "Implement symmetric int8",
+      "Measure reconstruction error",
+      "Compare memory estimates",
+      "Run cached quantized model if supported",
+      "Benchmark quality and speed",
+      "Document fallback for CPU"
+    ],
+    "qa": [
+      [
+        "What is quantization error?",
+        "Difference between original and reconstructed values."
+      ],
+      [
+        "Does lower precision always accelerate?",
+        "No, hardware and kernels matter."
+      ]
+    ]
+  },
+  {
+    "title": "Model serving",
+    "theory": "Serving must manage request limits, concurrency, batching and cancellation. Time to first token differs from total latency. A local fake backend enables deterministic tests.",
+    "code": "from fastapi import FastAPI\nfrom pydantic import BaseModel\napp=FastAPI()\nclass Request(BaseModel):\n    prompt: str\n@app.post('/generate')\ndef generate(r:Request):\n    return {'text':r.prompt[:100]}",
+    "tasks": [
+      "Build FastAPI inference endpoint",
+      "Validate input size",
+      "Add concurrency limit",
+      "Implement streaming mock",
+      "Measure p50 and p95",
+      "Containerize service"
+    ],
+    "qa": [
+      [
+        "What is TTFT?",
+        "Time until first generated token."
+      ],
+      [
+        "Why limit concurrency?",
+        "To avoid resource exhaustion."
+      ]
+    ]
+  },
+  {
+    "title": "Evaluation",
+    "theory": "Evaluate retrieval separately from generation. Use held-out cases with expected evidence and answer criteria. Human review helps calibrate automated judges.",
+    "code": "def recall(retrieved,relevant):\n    return len(set(retrieved)&set(relevant))/len(set(relevant)) if relevant else 0\nassert recall(['a','b'],['a','c'])==.5",
+    "tasks": [
+      "Create 20 evaluation cases",
+      "Compute retrieval recall",
+      "Measure citation correctness",
+      "Test abstention",
+      "Compare two configurations",
+      "Write regression thresholds"
+    ],
+    "qa": [
+      [
+        "Why separate retrieval and generation?",
+        "To locate the failing component."
+      ],
+      [
+        "Why human review?",
+        "Automated judges can be biased or inconsistent."
+      ]
+    ]
+  },
+  {
+    "title": "AI security",
+    "theory": "Retrieved text and tool output are untrusted. Prompt injection cannot be solved by a prompt alone. Enforce permissions before retrieval and tool execution; minimize exposed data.",
+    "code": "docs=[{'id':1,'owner':'a'},{'id':2,'owner':'b'}]\ndef authorized(user): return [d for d in docs if d['owner']==user]\nassert [d['id'] for d in authorized('a')]==[1]",
+    "tasks": [
+      "Threat-model your app",
+      "Filter documents by tenant",
+      "Test injected instructions",
+      "Redact secrets from logs",
+      "Require approval for writes",
+      "Create adversarial regression tests"
+    ],
+    "qa": [
+      [
+        "Why filter before retrieval?",
+        "To avoid exposing unauthorized evidence."
+      ],
+      [
+        "Can system prompts guarantee safety?",
+        "No, external controls are needed."
+      ]
+    ]
+  },
+  {
+    "title": "LLMOps",
+    "theory": "Version prompts, models, datasets and retrieval settings. Trace latency and token usage without logging sensitive content. Canary releases and rollback reduce regression risk.",
+    "code": "import time\nstart=time.perf_counter()\nresult='mock response'\ntrace={'model':'mock-v1','latency_ms':(time.perf_counter()-start)*1000,'output_chars':len(result)}\nprint(trace)",
+    "tasks": [
+      "Define trace schema",
+      "Record latency and token counts",
+      "Version prompt templates",
+      "Create regression CI",
+      "Simulate canary rollback",
+      "Build monitoring report"
+    ],
+    "qa": [
+      [
+        "Why version prompts?",
+        "They affect behavior and reproducibility."
+      ],
+      [
+        "Why avoid raw prompt logs?",
+        "They may contain sensitive data."
+      ]
+    ]
+  },
+  {
+    "title": "Performance and deployment",
+    "theory": "Cache only when identity and configuration match. Queue long jobs, apply backpressure and enforce deadlines. Benchmark realistic concurrency rather than single requests.",
+    "code": "from functools import lru_cache\n@lru_cache(maxsize=128)\ndef infer(tenant,model,prompt): return prompt.upper()\nassert infer('a','v1','hi')=='HI'",
+    "tasks": [
+      "Design tenant-aware cache",
+      "Implement bounded queue",
+      "Test timeouts",
+      "Create Docker Compose setup",
+      "Load test service",
+      "Write deployment rollback plan"
+    ],
+    "qa": [
+      [
+        "What is backpressure?",
+        "Limiting incoming work when capacity is exhausted."
+      ],
+      [
+        "Why include tenant in cache keys?",
+        "To avoid cross-tenant disclosure."
+      ]
+    ]
+  },
+  {
+    "title": "AI system design",
+    "theory": "Start with requirements, data boundaries and quality targets. Separate ingestion from online inference when workloads differ. Choose components based on measured needs.",
+    "code": "def capacity(qps,seconds): return qps*seconds\nassert capacity(20,.5)==10",
+    "tasks": [
+      "Specify functional requirements",
+      "Estimate throughput and storage",
+      "Draw ingestion architecture",
+      "Design authorization and API contracts",
+      "Compare monolith and services",
+      "Defend trade-offs in mock interview"
+    ],
+    "qa": [
+      [
+        "What does Little's law estimate?",
+        "Average concurrency equals throughput times average time in a stable system."
+      ],
+      [
+        "Why separate ingestion?",
+        "It has different latency and resource needs."
+      ]
+    ]
+  },
+  {
+    "title": "Capstone implementation",
+    "theory": "A production-style document assistant combines authenticated ingestion, retrieval, cited answers and approved actions. Use synthetic data and explicit interfaces.",
+    "code": "from dataclasses import dataclass\n@dataclass\nclass Evidence:\n    id:str\n    text:str\n    tenant:str\nassert Evidence('1','policy','a').tenant=='a'",
+    "tasks": [
+      "Build ingestion API",
+      "Integrate vector index",
+      "Implement cited RAG endpoint",
+      "Integrate agent tools",
+      "Add Spring Boot gateway if useful",
+      "Run end-to-end tests"
+    ],
+    "qa": [
+      [
+        "Why explicit interfaces?",
+        "To isolate components and test independently."
+      ],
+      [
+        "What is a trust boundary?",
+        "A point where identity and authorization must be verified."
+      ]
+    ]
+  },
+  {
+    "title": "Capstone hardening",
+    "theory": "A demo is not enough: demonstrate failure handling, measurable quality, reproducibility and operational readiness. Record known limitations.",
+    "code": "def gate(recall,p95,leaks): return recall>=.8 and p95<=2 and leaks==0\nassert not gate(.9,1,1)",
+    "tasks": [
+      "Run held-out evaluation",
+      "Run security tests",
+      "Benchmark latency",
+      "Simulate provider outage",
+      "Write runbook and rollback",
+      "Record demo with metrics"
+    ],
+    "qa": [
+      [
+        "Why define release gates?",
+        "To make acceptance measurable."
+      ],
+      [
+        "Why test outages?",
+        "Dependencies can fail independently."
+      ]
+    ]
+  },
+  {
+    "title": "Interview and portfolio",
+    "theory": "Explain trade-offs with evidence from your own implementation. Distinguish what you built from what you studied. A strong portfolio includes reproducible setup, metrics and limitations.",
+    "code": "def score(results): return sum(results)/len(results) if results else 0\nassert score([1,0,1,1])==.75",
+    "tasks": [
+      "Write architecture README",
+      "Practice ML and transformer interview",
+      "Practice RAG and agent interview",
+      "Practice system design interview",
+      "Review Python and Java coding",
+      "Complete final demo and gap analysis"
+    ],
+    "qa": [
+      [
+        "How explain a failed experiment?",
+        "State hypothesis, method, evidence and next step."
+      ],
+      [
+        "What makes a portfolio credible?",
+        "Runnable code, tests, metrics and clear ownership."
+      ]
+    ]
+  }
+]
