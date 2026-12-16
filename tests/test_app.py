@@ -29,3 +29,37 @@ class Smoke(unittest.TestCase):
         self.assertEqual(self.client.get('/api/interview/history',auth=self.auth).status_code,200)
     def test_ready(self):
         self.assertEqual(self.client.get('/health/ready',auth=self.auth).status_code,200)
+
+    def test_invalid_progress(self):
+        self.assertEqual(self.client.put('/api/progress',json={'done':{'invalid':True}},auth=self.auth).status_code,422)
+    def test_origin(self):
+        self.assertEqual(self.client.put('/api/progress',json={},auth=self.auth,headers={'Origin':'https://invalid.example'}).status_code,403)
+    def test_metrics(self):
+        self.assertIn('academy_http_requests',self.client.get('/metrics',auth=self.auth).text)
+    def test_mocked_ai_pipeline(self):
+        from app import knowledge, interviews
+        from unittest.mock import patch
+        import json
+        def fake(path,payload):
+            if path=='/api/embed': return {'embeddings':[[1.,0.] for _ in payload['input']]}
+            return {'message':{'content':json.dumps({'correctness':4,'depth':4,'clarity':4,'tradeoffs':4,'feedback':'Practice feedback'})}}
+        with patch.object(knowledge,'ollama',fake),patch.object(interviews,'ollama',fake):
+            r=self.client.post('/api/rag/documents',files={'file':('test.txt',b'Example retrieval text')},auth=self.auth)
+            self.assertEqual(r.status_code,200)
+            doc=r.json()['id']
+            try:
+                r=self.client.post('/api/rag/search',json={'question':'Example'},auth=self.auth)
+                self.assertEqual(r.status_code,200)
+                self.assertTrue(r.json())
+                r=self.client.post('/api/interview/evaluate',json={'question_id':'java:0','answer':'Equal objects have equal hashes.'},auth=self.auth)
+                self.assertEqual(r.status_code,200)
+                self.assertEqual(r.json()['score'],80)
+            finally:
+                self.client.delete('/api/rag/documents/'+doc,auth=self.auth)
+    def test_schedule_no_duplicate_new_lessons(self):
+        from learning_agent import schedule
+        rows=[{'id':str(i),'done':0,'weak':i==0,'confidence':''} for i in range(6)]
+        plan=schedule(rows,180,6)
+        ids=[d['lesson']['id'] for d in plan if d['lesson']]
+        self.assertEqual(len(ids),len(set(ids)))
+        self.assertTrue(all(d['lesson_minutes']+d['revision_minutes']+d['practice_minutes']==180 for d in plan))
