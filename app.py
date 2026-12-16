@@ -49,6 +49,49 @@ def lessons():
     with closing(connect()) as c:
         c.row_factory=sqlite3.Row
         return [dict(r) for r in c.execute('SELECT * FROM lessons ORDER BY week,day')]
+
+# V4: local Ollama tutor
+import os
+from urllib.request import Request, urlopen
+from urllib.error import URLError
+OLLAMA = 'http://127.0.0.1:11434'
+MODEL = os.getenv('OLLAMA_MODEL', 'qwen2.5:3b')
+class TutorRequest(BaseModel):
+    question: str = Field(min_length=1,max_length=8000)
+    lesson_id: str
+    mode: str = 'explain'
+    history: list[dict[str,str]] = Field(default_factory=list,max_length=12)
+
+def ollama(path, payload=None, timeout=120):
+    try:
+        req = Request(OLLAMA+path, data=json.dumps(payload).encode() if payload is not None else None, headers={'Content-Type':'application/json'})
+        with urlopen(req,timeout=timeout) as response:
+            return json.load(response)
+    except (URLError, TimeoutError, ValueError, OSError):
+        raise HTTPException(503, 'Ollama unavailable or model not installed. Start Ollama and run: ollama pull '+MODEL)
+
+@app.get('/api/tutor/status')
+def tutor_status():
+    models = ollama('/api/tags',timeout=5).get('models',[])
+    return {'model':MODEL,'ready':any(m.get('name')==MODEL for m in models)}
+
+@app.post('/api/tutor/chat')
+def tutor_chat(p:TutorRequest):
+    modes={'explain':'Explain clearly with examples.','exercise':'Create a practice exercise with hints, not the solution unless requested.','review':'Review supplied code for correctness, edge cases and tests.','interview':'Ask one interview question or evaluate the supplied answer.'}
+    if p.mode not in modes: raise HTTPException(422,'Invalid tutor mode')
+    with closing(connect()) as c:
+        lesson=c.execute('SELECT title,task,theory,code FROM lessons WHERE id=?',(p.lesson_id,)).fetchone()
+    if not lesson: raise HTTPException(422,'Invalid lesson ID')
+    messages=[{'role':'system','content':'You are a local AI engineering tutor. Be accurate, acknowledge uncertainty, and never claim to execute code. '+modes[p.mode]+' Current lesson: '+json.dumps(lesson)}]
+    for m in p.history:
+        if m.get('role') not in ('user','assistant') or len(m.get('content',''))>12000: raise HTTPException(422,'Invalid history')
+        messages.append({'role':m['role'],'content':m.get('content','')})
+    messages.append({'role':'user','content':p.question})
+    result=ollama('/api/chat',{'model':MODEL,'messages':messages,'stream':False,'options':{'num_predict':1024}})
+    answer=result.get('message',{}).get('content')
+    if not answer: raise HTTPException(502,'Empty model response')
+    return {'answer':answer,'model':MODEL}
+
 if __name__=='__main__':
     import uvicorn
     uvicorn.run(app,host='127.0.0.1',port=8000)
