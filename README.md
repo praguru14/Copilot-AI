@@ -22,3 +22,70 @@ ollama pull qwen2.5:3b
 Keep Ollama running (use `ollama serve` if it is not already running). Start the academy as above, then open the tutor panel at the bottom of the dashboard. The default model is qwen2.5:3b; set the OLLAMA_MODEL environment variable before starting Python to use another installed model. Initial model download requires internet; inference uses localhost. The tutor receives the selected lesson and recent chat messages, not personal notes. Chat history is temporary and clears on reload. Model output can be incorrect; verify code and technical claims. No paid API key is required. The old ZIP in this repository is V3; use the current source files instead.
 
 API: GET /api/tutor/status and POST /api/tutor/chat. No authentication; keep both services local.
+
+
+## Architecture (V4)
+
+```mermaid
+flowchart TD
+    UI[Learning dashboard] --> API[FastAPI localhost:8000]
+    API --> DB[(SQLite lessons and progress)]
+    API --> OL[Ollama localhost:11434]
+    OL --> LLM[Qwen 2.5 3B]
+```
+
+## Tutor request flow
+
+```mermaid
+sequenceDiagram
+    participant U as Learner
+    participant D as Dashboard
+    participant A as FastAPI
+    participant S as SQLite
+    participant O as Ollama
+    U->>D: Select lesson, mode and question
+    D->>A: POST /api/tutor/chat
+    A->>S: Retrieve lesson context
+    S-->>A: Lesson theory and code
+    A->>O: Chat request with recent history
+    O-->>A: Generated answer
+    A-->>D: Answer and model
+    D-->>U: Display response
+```
+
+## Quick start (Windows, PowerShell)
+
+For a fresh checkout:
+
+```powershell
+git clone https://github.com/praguru14/Copilot-AI.git
+cd Copilot-AI
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+ollama pull qwen2.5:3b
+.\.venv\Scripts\python.exe app.py
+```
+
+Install Python 3.10+ and Ollama first. Keep Ollama running; if needed, run `ollama serve` in a separate terminal. Open http://127.0.0.1:8000 and scroll to the tutor. For an existing checkout, use `git pull origin main` instead of cloning.
+
+## Troubleshooting
+
+- Tutor unavailable: check Ollama is running and the selected model is installed with `ollama list`.
+- Database unavailable: start FastAPI from the project directory and open the localhost URL, not the HTML file directly.
+- Slow inference: use a smaller installed model by setting OLLAMA_MODEL before starting the app.
+- API documentation: http://127.0.0.1:8000/docs
+
+## Version roadmap
+
+| Version | Scope | Status |
+| --- | --- | --- |
+| V1–V3 | Curriculum, dashboard, SQLite persistence | Implemented |
+| V4 | Local Ollama tutor | Implemented; live inference not yet tested |
+| V5 | RAG and document retrieval | Planned |
+| V6 | Personalized agents | Planned |
+| V7 | Interviews and assessments | Planned |
+| V8 | Production deployment | Planned |
+
+## Documentation policy for future releases
+
+Every version should update this README with prerequisites, installation and upgrade commands, run instructions, architecture and request-flow Mermaid diagrams, configuration, troubleshooting, migration or backup requirements, and known limitations/testing status. Keep previous capabilities documented and distinguish planned features from implemented ones.
