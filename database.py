@@ -21,7 +21,7 @@ class PgConnection:
         from psycopg.rows import dict_row,tuple_row
         return self.conn.cursor(row_factory=dict_row if self.row_factory else tuple_row)
     def execute(self,sql,params=()):
-        sql=sql.replace('?','%s')
+        sql=sql.replace('%','%%').replace('?','%s') if params else sql
         if sql.startswith('INSERT OR IGNORE INTO'):
             sql=sql.replace('INSERT OR IGNORE INTO','INSERT INTO',1)+' ON CONFLICT DO NOTHING'
         if sql.startswith('CREATE TABLE IF NOT EXISTS interview_attempts'):
@@ -30,7 +30,7 @@ class PgConnection:
         if sql.startswith('INSERT INTO interview_attempts'):
             cur.execute(sql+' RETURNING id',params)
             return Cursor(cur,cur.fetchone()[0])
-        cur.execute(sql,params)
+        cur.execute(sql,params if params else None)
         return Cursor(cur)
     def executemany(self,sql,params):
         cur=self.cursor();cur.executemany(sql.replace('?','%s'),params);return Cursor(cur)
