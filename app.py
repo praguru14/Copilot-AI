@@ -132,6 +132,25 @@ def rag_search(p:SearchRequest):
     knowledge.curriculum(ROOT/'curriculum.json')
     return knowledge.search(p.question)
 
+# V6: personalized learning agent
+from learning_agent import build_agent, snapshot, prioritize
+agent=build_agent(connect,ollama,MODEL)
+
+class PlanRequest(BaseModel):
+    minutes:int=Field(default=180,ge=30,le=360)
+    days:int=Field(default=6,ge=1,le=14)
+    use_ai:bool=False
+
+@app.get('/api/agent/weak')
+def agent_weak():
+    weak,_=prioritize(snapshot(connect))
+    return weak
+
+@app.post('/api/agent/plan')
+def agent_plan(p:PlanRequest):
+    result=agent.invoke(p.model_dump())
+    return {k:result[k] for k in ('summary','plan','coaching','trace')}
+
 if __name__=='__main__':
     import uvicorn
     uvicorn.run(app,host='127.0.0.1',port=8000)
