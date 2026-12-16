@@ -83,7 +83,7 @@ Install Python 3.10+ and Ollama first. Keep Ollama running; if needed, run `olla
 | V4 | Local Ollama tutor | Implemented; live inference not yet tested |
 | V5 | RAG and document retrieval | Implemented; runtime testing pending |
 | V6 | Personalized agents | Implemented; runtime testing pending |
-| V7 | Interviews and assessments | Planned |
+| V7 | Interviews and assessments | Implemented; runtime testing pending |
 | V8 | Production deployment | Planned |
 
 ## Documentation policy for future releases
@@ -249,3 +249,70 @@ The client starts the process. For macOS/Linux use the absolute .venv/bin/python
 - If AI coaching fails, disable it and regenerate. Check Ollama and model installation for AI mode.
 - MCP tools expose study progress to the configured client, which may transmit it externally; use a trusted client.
 - Runtime, browser, live Ollama and MCP client tests remain pending. Old ZIP remains V3.
+
+
+## V7 — Interview and assessment studio
+
+Six tracks: Java, Spring Boot, DSA, SQL, GenAI/LLM and system design. Each starts with two curated questions. Submit a written answer or code explanation to the local Ollama evaluator. Four rubric dimensions (correctness, depth, clarity, tradeoffs) each score 0–5; sum multiplied by five yields a score out of 100. Feedback and reference points are displayed. Attempts persist in SQLite. The overall practice score is the unweighted mean of attempted category averages; coverage is reported separately. It is not a validated job-readiness or hiring prediction.
+
+### Upgrade and run (Windows PowerShell)
+
+Stop the app and back up academy.sqlite3.
+
+```powershell
+git pull origin main
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe app.py
+```
+
+For a fresh installation follow V4/V5 prerequisites and model downloads. On macOS/Linux use .venv/bin/python. Keep Ollama running. Open http://127.0.0.1:8000, find Interview and assessment studio, select a track, click New question, enter an answer and click Evaluate answer. No new model or dependencies are required beyond V6.
+
+### Architecture
+
+```mermaid
+flowchart TD
+    U[Interview studio] --> A[FastAPI]
+    A --> B[Curated question bank]
+    A --> E[Rubric evaluator]
+    B --> E
+    E --> O[Local Ollama JSON response]
+    O --> V[Validate rubric scores]
+    V --> S[(SQLite interview attempts)]
+    S --> H[Category averages and coverage]
+    V --> U
+    H --> U
+```
+
+### Assessment request flow
+
+```mermaid
+sequenceDiagram
+    participant U as Learner
+    participant A as FastAPI
+    participant B as Question bank
+    participant O as Ollama
+    participant S as SQLite
+    U->>A: GET interview question
+    A->>B: Select question
+    A-->>U: Question and ID
+    U->>A: POST answer and question ID
+    A->>B: Resolve reference points
+    A->>O: Evaluate answer with rubric
+    O-->>A: JSON scores and feedback
+    A->>A: Validate and calculate score
+    A->>S: Save attempt
+    A-->>U: Score and feedback
+    U->>A: GET interview history
+    A->>S: Aggregate category scores
+    A-->>U: History and coverage
+```
+
+### API, storage and troubleshooting
+
+- GET /api/interview/question?category=ai: random curated question in selected track.
+- POST /api/interview/evaluate: JSON question_id and answer (up to 12000 characters).
+- GET /api/interview/history: recent 100 attempts and all-time category aggregates.
+- The interview_attempts table is created automatically; existing progress is retained. Database backups include answers and evaluations; progress JSON does not.
+- If evaluation fails, check Ollama and retry. Invalid model JSON is rejected without storing a score.
+- Coding submissions are reviewed as text, not executed or sandbox-tested. No timed exam, dynamic question generation or calibrated readiness score yet. Scores can be inconsistent or manipulated by prompt injection; verify feedback independently.
+- Runtime, browser and live inference tests remain pending. Keep the server local; answers are stored unencrypted in SQLite. Old ZIP remains V3.
