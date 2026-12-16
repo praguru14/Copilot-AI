@@ -22,7 +22,7 @@ def init():
         c.executescript('''CREATE TABLE IF NOT EXISTS lessons(id TEXT PRIMARY KEY, week INTEGER, day INTEGER, title TEXT, task TEXT, theory TEXT, code TEXT, questions TEXT); CREATE TABLE IF NOT EXISTS progress(lesson_id TEXT PRIMARY KEY REFERENCES lessons(id), done INTEGER NOT NULL, note TEXT NOT NULL, weak INTEGER NOT NULL, confidence TEXT NOT NULL); CREATE TABLE IF NOT EXISTS projects(month INTEGER PRIMARY KEY CHECK(month BETWEEN 0 AND 5), completed INTEGER NOT NULL);''')
         for w,m in enumerate(json.loads((ROOT/'curriculum.json').read_text())):
             for d,t in enumerate(m['tasks']):
-                c.execute('INSERT OR IGNORE INTO lessons VALUES(?,?,?,?,?,?,?,?)',(f'{w}-{d}',w,d,m['title'],t,m['theory'],m['code'],json.dumps(m['qa'])))
+                c.execute('INSERT INTO lessons VALUES(?,?,?,?,?,?,?,?) ON CONFLICT(id) DO UPDATE SET title=excluded.title,task=excluded.task,theory=excluded.theory,code=excluded.code,questions=excluded.questions',(f'{w}-{d}',w,d,m['title'],t,m['theory'],m['code'],json.dumps(m['qa'])))
 init()
 @app.get('/')
 def home(): return FileResponse(ROOT/'index.html')
