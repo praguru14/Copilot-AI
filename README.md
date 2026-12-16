@@ -84,7 +84,7 @@ Install Python 3.10+ and Ollama first. Keep Ollama running; if needed, run `olla
 | V5 | RAG and document retrieval | Implemented; runtime testing pending |
 | V6 | Personalized agents | Implemented; runtime testing pending |
 | V7 | Interviews and assessments | Implemented; runtime testing pending |
-| V8 | Production deployment | Planned |
+| V8 | Production deployment | Deployment scaffolding implemented; validation pending |
 
 ## Documentation policy for future releases
 
@@ -316,3 +316,83 @@ sequenceDiagram
 - If evaluation fails, check Ollama and retry. Invalid model JSON is rejected without storing a score.
 - Coding submissions are reviewed as text, not executed or sandbox-tested. No timed exam, dynamic question generation or calibrated readiness score yet. Scores can be inconsistent or manipulated by prompt injection; verify feedback independently.
 - Runtime, browser and live inference tests remain pending. Keep the server local; answers are stored unencrypted in SQLite. Old ZIP remains V3.
+
+
+## V8 — Deployment and operations
+
+Optional PostgreSQL 16 backend, Docker Compose, single-owner HTTP Basic authentication, request logging, Prometheus metrics, health endpoints, migration utility and GitHub Actions smoke-test workflow. SQLite remains the default for offline local use. This is a deployment foundation, not a certified production or multi-user system.
+
+### Local upgrade
+
+Stop the app, back up academy.sqlite3, then:
+
+```powershell
+git pull origin main
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe app.py
+```
+
+Use the V5 Ollama model setup. No database migration is needed to stay on SQLite.
+
+### Docker deployment
+
+Install Docker with Compose. Copy .env.example to .env and fill in unique passwords (PostgreSQL password must be URL-safe alphanumeric; owner password at least 12 characters). Never commit .env.
+
+```powershell
+Copy-Item .env.example .env
+# Edit .env before continuing
+docker compose up -d --build
+docker compose exec ollama ollama pull qwen2.5:3b
+docker compose exec ollama ollama pull nomic-embed-text
+docker compose logs -f academy
+```
+
+Open http://localhost:8000 and sign in using the configured owner credentials. Docker uses fresh PostgreSQL storage by default. Models and database persist in named volumes. Stop with docker compose down (do not use -v unless intentionally deleting data). Docker Ollama defaults to CPU; GPU configuration is host-specific.
+
+### Architecture
+
+```mermaid
+flowchart TD
+    B[Browser] --> A[FastAPI owner authentication]
+    A --> D[(PostgreSQL or SQLite)]
+    A --> O[Ollama chat and embeddings]
+    A --> L[Request logs and Prometheus metrics]
+    A --> H[Health endpoints]
+    CI[GitHub Actions] --> T[SQLite and PostgreSQL smoke tests]
+    CI --> I[Docker build]
+```
+
+### Request flow
+
+```mermaid
+sequenceDiagram
+    participant B as Browser
+    participant A as FastAPI middleware
+    participant D as Database
+    participant O as Ollama
+    B->>A: Request with owner credentials
+    A->>A: Authenticate and check origin
+    alt Unauthorized
+        A-->>B: 401 or 403
+    else Authorized
+        A->>D: Read or write application data
+        opt AI request
+            A->>O: Local model request
+            O-->>A: Model response
+        end
+        A->>A: Record latency and status
+        A-->>B: Response
+    end
+```
+
+### SQLite to PostgreSQL migration
+
+Keep an untouched backup. Start with a fresh target database and stop concurrent application writes. Set DATABASE_URL to the target PostgreSQL connection string in a trusted environment, then run python migrate_sqlite.py /absolute/path/to/academy.sqlite3. The script initializes curriculum and copies progress, projects, RAG chunks and interview attempts transactionally; it refuses nonempty target tables. The target must be reachable from the migration process (Compose does not publish the DB port by default; use a trusted process on its network or a separately reachable database). Verify counts and application behavior before switching. Migration has not yet been executed in this environment.
+
+### Configuration and monitoring
+
+DATABASE_URL selects PostgreSQL; ACADEMY_DB selects SQLite path. ACADEMY_HOST defaults to loopback; non-loopback requires ACADEMY_PASSWORD. ACADEMY_USER defaults to owner. ACADEMY_ORIGIN controls browser write-origin checks. OLLAMA_URL defaults to local Ollama. GET /health/live is public, /health/ready checks the DB, /metrics exposes request counters and latency (owner authentication when enabled). CI runs smoke tests and Docker builds; it does not deploy.
+
+### Cloud deployment checklist
+
+Use a private VM or managed container host, persistent database and model volumes, HTTPS reverse proxy, firewall and restricted access. Keep the Compose port loopback-bound; configure ACADEMY_ORIGIN to the public HTTPS origin and proxy to localhost:8000. Do not expose Ollama or PostgreSQL directly. HTTP Basic is single-owner only, not role-based access or tenant isolation. TLS termination, rate limiting, secret rotation, backup scheduling, external monitoring and actual cloud provisioning remain operator responsibilities. MCP is a separate trusted local process and does not use HTTP authentication. No cloud resources have been provisioned. CI, migration, Docker and live model tests are pending verification. Old ZIP remains V3.
