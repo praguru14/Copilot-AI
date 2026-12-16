@@ -151,6 +151,26 @@ def agent_plan(p:PlanRequest):
     result=agent.invoke(p.model_dump())
     return {k:result[k] for k in ('summary','plan','coaching','trace')}
 
+# V7: interview assessment
+from interviews import Interviews, BANK
+interviews=Interviews(connect,ollama,MODEL)
+
+class AnswerRequest(BaseModel):
+    question_id:str
+    answer:str=Field(min_length=1,max_length=12000)
+
+@app.get('/api/interview/question')
+def interview_question(category:str='ai'):
+    return interviews.question(category)
+
+@app.post('/api/interview/evaluate')
+def interview_evaluate(p:AnswerRequest):
+    return interviews.evaluate(p.question_id,p.answer)
+
+@app.get('/api/interview/history')
+def interview_history():
+    return interviews.history()
+
 if __name__=='__main__':
     import uvicorn
     uvicorn.run(app,host='127.0.0.1',port=8000)
