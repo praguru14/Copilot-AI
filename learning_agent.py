@@ -20,11 +20,11 @@ def schedule(rows, minutes, days, start=None):
     weak,pending=prioritize(rows)
     start=start or date.today()
     result=[]
+    assigned=set()
     for i in range(days):
         review=weak[i%len(weak)] if weak else None
-        lesson=pending[i] if i<len(pending) else None
-        if review and lesson and review['id']==lesson['id']:
-            lesson=next((r for r in pending[i+1:] if r['id']!=review['id']),None)
+        lesson=next((r for r in pending if r['id'] not in assigned and (not review or r['id']!=review['id'])),None)
+        if lesson: assigned.add(lesson['id'])
         practice=minutes*2//5
         revision=minutes//5 if review else 0
         result.append({'date':(start+timedelta(days=i)).isoformat(),'review':review,'lesson':lesson,'revision_minutes':revision,'lesson_minutes':minutes-practice-revision,'practice_minutes':practice})
