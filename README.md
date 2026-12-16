@@ -396,3 +396,31 @@ DATABASE_URL selects PostgreSQL; ACADEMY_DB selects SQLite path. ACADEMY_HOST de
 ### Cloud deployment checklist
 
 Use a private VM or managed container host, persistent database and model volumes, HTTPS reverse proxy, firewall and restricted access. Keep the Compose port loopback-bound; configure ACADEMY_ORIGIN to the public HTTPS origin and proxy to localhost:8000. Do not expose Ollama or PostgreSQL directly. HTTP Basic is single-owner only, not role-based access or tenant isolation. TLS termination, rate limiting, secret rotation, backup scheduling, external monitoring and actual cloud provisioning remain operator responsibilities. MCP is a separate trusted local process and does not use HTTP authentication. No cloud resources have been provisioned. CI, migration, Docker and live model tests are pending verification. Old ZIP remains V3.
+
+
+## V8.1 — Stabilization
+
+Fixed repeated new lessons in adaptive plans, database-neutral dashboard status, malformed progress import handling, and read-only migration source validation. Expanded automated regression coverage for mocked embeddings and interview evaluation, invalid progress, origin checks, metrics and scheduling. V8 CI reported success before these changes; V8.1 results must be checked separately.
+
+### Upgrade and test
+
+Stop the application, back up the database, then run:
+
+```powershell
+git pull origin main
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt httpx
+.\.venv\Scripts\python.exe -m unittest discover -s tests
+.\.venv\Scripts\python.exe app.py
+```
+
+Run tests only against a disposable database; unset DATABASE_URL for isolated SQLite tests. CI uses disposable PostgreSQL. Docker users rebuild with docker compose up -d --build.
+
+```mermaid
+flowchart TD
+    C[Commit] --> T[SQLite and PostgreSQL regression tests]
+    T --> B[Docker build]
+    B --> M[Manual browser and live Ollama checks]
+    M --> R[Release readiness review]
+```
+
+Manual gates: verify progress survives restart, tutor answers with and without RAG, document upload and deletion, agent plan, interview scoring, MCP client connection, database migration on a copy, and Docker restart persistence. Live model and browser tests are not replaced by mocked tests. No multi-user isolation or public cloud deployment is claimed.
