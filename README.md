@@ -1,3 +1,37 @@
+# Personal learning edition (V4 Lite)
+
+A simple local study app: 24 weeks, 144 sessions, SQLite progress, notes, revision flags, project gates and optional Ollama tutor. No Docker, PostgreSQL, login, RAG or agent dependencies. Main branch retains V8.1.
+
+## Windows quick start
+
+Install Python 3.10+ and Git. Clone into a separate folder:
+
+```powershell
+git clone -b local-learning https://github.com/praguru14/Copilot-AI.git Copilot-AI-Learning
+cd Copilot-AI-Learning
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe app.py
+```
+
+Open http://127.0.0.1:8000. No AI model is required for ordinary study. On subsequent days just run the last command from the folder. Stop with Ctrl+C.
+
+## Optional AI tutor
+
+Install Ollama from https://ollama.com/download and run ollama pull qwen2.5:3b. Keep Ollama running. The tutor is optional and does not prevent normal study if unavailable.
+
+```mermaid
+flowchart LR
+    B[Browser] --> F[FastAPI localhost]
+    F --> S[(SQLite progress)]
+    F --> C[Curriculum]
+    F -->|Optional tutor| O[Ollama]
+```
+
+## Daily study
+
+Resume the next lesson, read theory, try the example, complete the lab and DSA practice, answer recall questions, save notes and mark confidence. Export progress regularly. Stop the app before copying academy.sqlite3. Separate clones have separate databases; import an exported progress JSON if needed. Initial packages and optional model downloads need internet. Keep the app on localhost; no authentication. Runtime testing of this branch is pending.
+
 # Applied AI Engineering Academy — SQLite edition
 Single-user local app. Python 3.10+ required. From this folder:
 
