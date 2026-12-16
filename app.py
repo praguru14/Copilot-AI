@@ -7,7 +7,7 @@ from fastapi import FastAPI, HTTPException, UploadFile, File
 from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field
 ROOT=Path(__file__).resolve().parent
-app=FastAPI(title='AI Engineering Academy',version='8.0.0')
+app=FastAPI(title='AI Engineering Academy',version='8.1.0')
 install_operations(app,connect)
 class Progress(BaseModel):
     done: dict[str,bool]=Field(default_factory=dict)
