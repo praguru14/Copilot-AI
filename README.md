@@ -2,6 +2,10 @@
 
 A simple local study app: 24 weeks, 144 sessions, SQLite progress, notes, revision flags, project gates and optional Ollama tutor. No Docker, PostgreSQL, login, RAG or agent dependencies. Main branch retains V8.1.
 
+## One-click Windows start
+
+After cloning or extracting the branch ZIP, double-click `start.bat`. It creates the virtual environment and installs dependencies on first launch. Open http://127.0.0.1:8000. Python must already be installed.
+
 ## Windows quick start
 
 Install Python 3.10+ and Git. Clone into a separate folder:
