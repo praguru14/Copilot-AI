@@ -1,22 +1,20 @@
 from pathlib import Path
+from database import connect, DB
+from operations import install_operations
 import json, sqlite3
 from contextlib import closing
 from fastapi import FastAPI, HTTPException, UploadFile, File
 from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field
 ROOT=Path(__file__).resolve().parent
-DB=ROOT/'academy.sqlite3'
-app=FastAPI(title='AI Engineering Academy')
+app=FastAPI(title='AI Engineering Academy',version='8.0.0')
+install_operations(app,connect)
 class Progress(BaseModel):
     done: dict[str,bool]=Field(default_factory=dict)
     notes: dict[str,str]=Field(default_factory=dict)
     weak: dict[str,bool]=Field(default_factory=dict)
     gates: dict[str,bool]=Field(default_factory=dict)
     quiz: dict[str,str]=Field(default_factory=dict)
-def connect():
-    c=sqlite3.connect(DB,timeout=10)
-    c.execute('PRAGMA foreign_keys=ON')
-    return c
 def init():
     with closing(connect()) as c, c:
         c.executescript('''CREATE TABLE IF NOT EXISTS lessons(id TEXT PRIMARY KEY, week INTEGER, day INTEGER, title TEXT, task TEXT, theory TEXT, code TEXT, questions TEXT); CREATE TABLE IF NOT EXISTS progress(lesson_id TEXT PRIMARY KEY REFERENCES lessons(id), done INTEGER NOT NULL, note TEXT NOT NULL, weak INTEGER NOT NULL, confidence TEXT NOT NULL); CREATE TABLE IF NOT EXISTS projects(month INTEGER PRIMARY KEY CHECK(month BETWEEN 0 AND 5), completed INTEGER NOT NULL);''')
@@ -54,7 +52,7 @@ def lessons():
 import os
 from urllib.request import Request, urlopen
 from urllib.error import URLError
-OLLAMA = 'http://127.0.0.1:11434'
+OLLAMA = os.getenv('OLLAMA_URL','http://127.0.0.1:11434').rstrip('/')
 MODEL = os.getenv('OLLAMA_MODEL', 'qwen2.5:3b')
 class TutorRequest(BaseModel):
     question: str = Field(min_length=1,max_length=8000)
@@ -173,4 +171,4 @@ def interview_history():
 
 if __name__=='__main__':
     import uvicorn
-    uvicorn.run(app,host='127.0.0.1',port=8000)
+    uvicorn.run(app,host=os.getenv('ACADEMY_HOST','127.0.0.1'),port=8000)
