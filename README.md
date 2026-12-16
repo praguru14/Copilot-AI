@@ -82,7 +82,7 @@ Install Python 3.10+ and Ollama first. Keep Ollama running; if needed, run `olla
 | V1–V3 | Curriculum, dashboard, SQLite persistence | Implemented |
 | V4 | Local Ollama tutor | Implemented; live inference not yet tested |
 | V5 | RAG and document retrieval | Implemented; runtime testing pending |
-| V6 | Personalized agents | Planned |
+| V6 | Personalized agents | Implemented; runtime testing pending |
 | V7 | Interviews and assessments | Planned |
 | V8 | Production deployment | Planned |
 
@@ -166,3 +166,86 @@ sequenceDiagram
 ### Storage, troubleshooting and limitations
 
 SQLite automatically creates rag_chunks without replacing existing progress. Back up the database to preserve indexed documents; progress JSON alone does not include them. Original uploaded files are not retained, only extracted text and vectors. Keep your own originals. Limits: 5 MB per file, 100 PDF pages, 500 chunks per indexing operation. Scanned PDFs need external OCR. Retrieval uses exact cosine ranking over SQLite JSON vectors, not an approximate nearest-neighbor index; intended for small local libraries. Similarity is not a calibrated confidence score. Retrieved content is untrusted; prompt instructions reduce but do not eliminate injection risk. No authentication; keep services local. If embedding fails, check ollama list and install the embedding model. Initial model and package downloads require internet. Live model, browser and migration testing remain pending. Old ZIP remains V3; use current repository files.
+
+
+## V6 — Personal learning agent and MCP
+
+The bounded LangGraph workflow assesses saved progress, prioritizes weak lessons, schedules revision and unfinished lessons, and optionally asks Ollama for coaching and a coding challenge. Default plan: six calendar days, 180 minutes per day, 40% coding/DSA, 20% revision when weak topics exist, remainder learning. Regenerate after saving progress. No automatic notifications or background scheduling. Plans are generated on demand and not persisted.
+
+### Upgrade and run
+
+Stop the server and back up academy.sqlite3. Python 3.10+ is required.
+
+```powershell
+git pull origin main
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe app.py
+```
+
+Fresh installation: follow V4/V5 setup including both Ollama models. macOS/Linux use .venv/bin/python. Open http://127.0.0.1:8000 and find Personal learning agent. Choose minutes and days, optionally enable AI coaching, and generate. Rule-based planning does not require Ollama.
+
+### Agent architecture
+
+```mermaid
+flowchart TD
+    UI[Learning dashboard] --> API[FastAPI agent endpoint]
+    API --> A[LangGraph assess]
+    DB[(SQLite progress and lessons)] --> A
+    A --> P[Prioritize and schedule]
+    P --> C[Coaching node]
+    C -->|Optional| O[Local Ollama]
+    O --> C
+    C --> R[Plan and workflow trace]
+    R --> UI
+    MCP[MCP stdio server] --> DB
+    MCP --> P
+```
+
+### Request flow
+
+```mermaid
+sequenceDiagram
+    participant U as Learner
+    participant A as FastAPI
+    participant G as LangGraph
+    participant S as SQLite
+    participant O as Ollama
+    U->>A: POST agent plan
+    A->>G: Invoke workflow
+    G->>S: Read progress and confidence
+    S-->>G: Lesson records
+    G->>G: Prioritize weak topics and allocate time
+    opt AI coaching enabled
+        G->>O: Request coaching
+        O-->>G: Advice
+    end
+    G-->>A: Plan, summary, trace
+    A-->>U: Display plan
+```
+
+### MCP setup
+
+The read-only MCP server exposes learning_progress, weak_topics and study_plan. It runs over stdio, separately from the web app. Configure a compatible MCP client with the absolute paths for your installation:
+
+```json
+{
+  "mcpServers": {
+    "academy": {
+      "command": "C:/path/to/Copilot-AI/.venv/Scripts/python.exe",
+      "args": ["C:/path/to/Copilot-AI/mcp_server.py"]
+    }
+  }
+}
+```
+
+The client starts the process. For macOS/Linux use the absolute .venv/bin/python path. MCP is not an external network service and the dashboard does not call MCP; both interfaces share the same scheduling functions.
+
+### APIs and limitations
+
+- GET /api/agent/weak returns flagged or low-confidence lessons.
+- POST /api/agent/plan accepts minutes (30–360), days (1–14), use_ai (boolean).
+- No schema migration is required for V6; existing SQLite progress is reused.
+- Scheduling is deterministic, not autonomous LLM tool selection. Weak topics cycle through the plan; plans may repeat lessons and do not account for holidays or prerequisites beyond curriculum order.
+- If AI coaching fails, disable it and regenerate. Check Ollama and model installation for AI mode.
+- MCP tools expose study progress to the configured client, which may transmit it externally; use a trusted client.
+- Runtime, browser, live Ollama and MCP client tests remain pending. Old ZIP remains V3.
