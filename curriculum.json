@@ -469,7 +469,7 @@
       "Draw ingestion architecture",
       "Design authorization and API contracts",
       "Compare monolith and services",
-      "Defend trade-offs in mock interview"
+      "Defend trade-offs in mock practice"
     ],
     "qa": [
       [
@@ -529,14 +529,14 @@
     ]
   },
   {
-    "title": "Interview and portfolio",
+    "title": "Practice and portfolio",
     "theory": "Explain trade-offs with evidence from your own implementation. Distinguish what you built from what you studied. A strong portfolio includes reproducible setup, metrics and limitations.",
     "code": "def score(results): return sum(results)/len(results) if results else 0\nassert score([1,0,1,1])==.75",
     "tasks": [
       "Write architecture README",
-      "Practice ML and transformer interview",
-      "Practice RAG and agent interview",
-      "Practice system design interview",
+      "Practice ML and transformer practice",
+      "Practice RAG and agent practice",
+      "Practice system design practice",
       "Review Python and Java coding",
       "Complete final demo and gap analysis"
     ],
