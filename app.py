@@ -77,7 +77,7 @@ def tutor_status():
 
 @app.post('/api/tutor/chat')
 def tutor_chat(p:TutorRequest):
-    modes={'explain':'Explain clearly with examples.','exercise':'Create a practice exercise with hints, not the solution unless requested.','review':'Review supplied code for correctness, edge cases and tests.','interview':'Ask one interview question or evaluate the supplied answer.'}
+    modes={'explain':'Explain clearly with examples.','exercise':'Create a practice exercise with hints, not the solution unless requested.','review':'Review supplied code for correctness, edge cases and tests.','practice':'Ask one practice question or evaluate the supplied answer.'}
     if p.mode not in modes: raise HTTPException(422,'Invalid tutor mode')
     with closing(connect()) as c:
         lesson=c.execute('SELECT title,task,theory,code FROM lessons WHERE id=?',(p.lesson_id,)).fetchone()
