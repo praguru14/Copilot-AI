@@ -469,7 +469,7 @@
       "Draw ingestion architecture",
       "Design authorization and API contracts",
       "Compare monolith and services",
-      "Defend trade-offs in mock practice"
+      "Defend trade-offs in practice session"
     ],
     "qa": [
       [
@@ -534,9 +534,9 @@
     "code": "def score(results): return sum(results)/len(results) if results else 0\nassert score([1,0,1,1])==.75",
     "tasks": [
       "Write architecture README",
-      "Practice ML and transformer practice",
-      "Practice RAG and agent practice",
-      "Practice system design practice",
+      "Practice ML and transformers",
+      "Practice RAG and agents",
+      "Practice system design",
       "Review Python and Java coding",
       "Complete final demo and gap analysis"
     ],
