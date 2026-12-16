@@ -81,7 +81,7 @@ Install Python 3.10+ and Ollama first. Keep Ollama running; if needed, run `olla
 | --- | --- | --- |
 | V1–V3 | Curriculum, dashboard, SQLite persistence | Implemented |
 | V4 | Local Ollama tutor | Implemented; live inference not yet tested |
-| V5 | RAG and document retrieval | Planned |
+| V5 | RAG and document retrieval | Implemented; runtime testing pending |
 | V6 | Personalized agents | Planned |
 | V7 | Interviews and assessments | Planned |
 | V8 | Production deployment | Planned |
@@ -89,3 +89,80 @@ Install Python 3.10+ and Ollama first. Keep Ollama running; if needed, run `olla
 ## Documentation policy for future releases
 
 Every version should update this README with prerequisites, installation and upgrade commands, run instructions, architecture and request-flow Mermaid diagrams, configuration, troubleshooting, migration or backup requirements, and known limitations/testing status. Keep previous capabilities documented and distinguish planned features from implemented ones.
+
+
+## V5 — Local RAG and knowledge library
+
+V5 adds semantic retrieval over the 24-week curriculum and uploaded PDF, TXT and Markdown files. The tutor displays retrieved passages with source labels, chunk numbers and cosine similarity. PDF labels include page numbers. Model-generated citations are not independently validated.
+
+### Upgrade and run (Windows PowerShell)
+
+Stop the application and back up academy.sqlite3 first.
+
+```powershell
+git pull origin main
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+ollama pull qwen2.5:3b
+ollama pull nomic-embed-text
+.\.venv\Scripts\python.exe app.py
+```
+
+For a fresh install follow the V4 quick start first, also pulling nomic-embed-text before using retrieval. On macOS/Linux replace the Python executable with .venv/bin/python. Keep Ollama running. Open http://127.0.0.1:8000. Click Index curriculum, optionally upload documents, and ask the tutor a question with retrieval enabled. First retrieval also indexes the curriculum automatically. Disable retrieval to use V4 chat without embeddings.
+
+### V5 architecture
+
+```mermaid
+flowchart TD
+    UI[Dashboard and knowledge library] --> API[FastAPI]
+    API --> P[PDF or text extraction]
+    C[Curriculum JSON] --> CH[Overlapping chunks]
+    P --> CH
+    CH --> E[Ollama embedding model]
+    E --> V[(SQLite vector storage)]
+    API --> Q[Question embedding]
+    Q --> E
+    Q --> R[Cosine similarity search]
+    V --> R
+    R --> G[Top five passages and lesson context]
+    G --> L[Ollama chat model]
+    L --> API
+    API --> UI
+```
+
+### Retrieval sequence
+
+```mermaid
+sequenceDiagram
+    participant U as Learner
+    participant A as FastAPI
+    participant E as Ollama embeddings
+    participant S as SQLite
+    participant L as Ollama chat
+    U->>A: Upload document or index curriculum
+    A->>A: Extract text and split chunks
+    A->>E: Embed chunks
+    E-->>A: Vectors
+    A->>S: Store text and vectors
+    U->>A: Ask question with RAG enabled
+    A->>E: Embed question
+    E-->>A: Query vector
+    A->>S: Read indexed vectors
+    A->>A: Rank by cosine similarity
+    A->>L: Question and retrieved passages
+    L-->>A: Answer
+    A-->>U: Answer and source excerpts
+```
+
+### API and configuration
+
+- POST /api/rag/index: index curriculum (idempotent for unchanged curriculum and model).
+- GET /api/rag/documents: list indexed sources.
+- POST /api/rag/documents: multipart file upload.
+- DELETE /api/rag/documents/{doc}: delete uploaded source for current embedding model.
+- POST /api/rag/search: JSON question, returns ranked excerpts.
+- POST /api/tutor/chat: set rag=true to retrieve passages.
+- OLLAMA_MODEL defaults to qwen2.5:3b; OLLAMA_EMBED_MODEL defaults to nomic-embed-text. Changing embedding models requires reindexing and reuploading documents.
+
+### Storage, troubleshooting and limitations
+
+SQLite automatically creates rag_chunks without replacing existing progress. Back up the database to preserve indexed documents; progress JSON alone does not include them. Original uploaded files are not retained, only extracted text and vectors. Keep your own originals. Limits: 5 MB per file, 100 PDF pages, 500 chunks per indexing operation. Scanned PDFs need external OCR. Retrieval uses exact cosine ranking over SQLite JSON vectors, not an approximate nearest-neighbor index; intended for small local libraries. Similarity is not a calibrated confidence score. Retrieved content is untrusted; prompt instructions reduce but do not eliminate injection risk. No authentication; keep services local. If embedding fails, check ollama list and install the embedding model. Initial model and package downloads require internet. Live model, browser and migration testing remain pending. Old ZIP remains V3; use current repository files.
