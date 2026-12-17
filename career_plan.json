@@ -1,0 +1,482 @@
+[
+  {
+    "pattern": "Arrays",
+    "problems": [
+      "Running Sum",
+      "Pivot Index",
+      "Move Zeroes",
+      "Remove Duplicates from Sorted Array",
+      "Best Time to Buy and Sell Stock"
+    ],
+    "hint": "Scan with invariants; track prefix or best-so-far.",
+    "career": "Java collections",
+    "tasks": [
+      "List vs Set",
+      "HashMap internals",
+      "equals/hashCode",
+      "Comparator",
+      "ConcurrentHashMap",
+      "Explain a collection bug"
+    ]
+  },
+  {
+    "pattern": "Hashing",
+    "problems": [
+      "Two Sum",
+      "Contains Duplicate",
+      "Valid Anagram",
+      "First Unique Character in a String",
+      "Group Anagrams"
+    ],
+    "hint": "Map keys to counts or indices; compare time and space.",
+    "career": "Java language",
+    "tasks": [
+      "Immutability",
+      "String pool",
+      "Generics",
+      "Exceptions",
+      "Records and sealed classes",
+      "Refactor a class"
+    ]
+  },
+  {
+    "pattern": "Two pointers",
+    "problems": [
+      "Valid Palindrome",
+      "Merge Sorted Array",
+      "Squares of a Sorted Array",
+      "Container With Most Water",
+      "3Sum"
+    ],
+    "hint": "Maintain sorted or boundary invariants.",
+    "career": "Streams and concurrency",
+    "tasks": [
+      "Stream pipeline",
+      "Collectors",
+      "Optional",
+      "CompletableFuture",
+      "ExecutorService",
+      "Diagnose a race"
+    ]
+  },
+  {
+    "pattern": "Sliding window",
+    "problems": [
+      "Maximum Average Subarray I",
+      "Contains Duplicate II",
+      "Longest Substring Without Repeating Characters",
+      "Minimum Size Subarray Sum",
+      "Longest Repeating Character Replacement"
+    ],
+    "hint": "Maintain window counts and shrink when invalid.",
+    "career": "Spring core",
+    "tasks": [
+      "Dependency injection",
+      "Bean lifecycle",
+      "Profiles",
+      "Configuration properties",
+      "AOP proxies",
+      "Build a small service"
+    ]
+  },
+  {
+    "pattern": "Prefix sums",
+    "problems": [
+      "Range Sum Query - Immutable",
+      "Find the Highest Altitude",
+      "Subarray Sum Equals K",
+      "Product of Array Except Self",
+      "Continuous Subarray Sum"
+    ],
+    "hint": "Use prefix differences and hash counts.",
+    "career": "REST APIs",
+    "tasks": [
+      "Validation",
+      "Exception handler",
+      "HTTP status",
+      "Pagination",
+      "Idempotency",
+      "Design an API"
+    ]
+  },
+  {
+    "pattern": "Binary search",
+    "problems": [
+      "Binary Search",
+      "Search Insert Position",
+      "First Bad Version",
+      "Find First and Last Position of Element in Sorted Array",
+      "Search in Rotated Sorted Array"
+    ],
+    "hint": "Define search interval and monotone predicate.",
+    "career": "JPA",
+    "tasks": [
+      "Entity lifecycle",
+      "Lazy loading",
+      "N+1",
+      "Fetch joins",
+      "Optimistic locking",
+      "Diagnose a query"
+    ]
+  },
+  {
+    "pattern": "Stacks",
+    "problems": [
+      "Valid Parentheses",
+      "Min Stack",
+      "Daily Temperatures",
+      "Evaluate Reverse Polish Notation",
+      "Next Greater Element I"
+    ],
+    "hint": "Maintain stack invariant; consider monotonic stacks.",
+    "career": "Transactions",
+    "tasks": [
+      "ACID",
+      "Propagation",
+      "Isolation",
+      "Rollback",
+      "Self invocation",
+      "Design atomic update"
+    ]
+  },
+  {
+    "pattern": "Queues and heaps",
+    "problems": [
+      "Implement Queue using Stacks",
+      "Kth Largest Element in a Stream",
+      "Last Stone Weight",
+      "Top K Frequent Elements",
+      "Kth Largest Element in an Array"
+    ],
+    "hint": "Choose heap size and ordering; analyze log k.",
+    "career": "SQL foundations",
+    "tasks": [
+      "Joins",
+      "Group by",
+      "Having",
+      "Subqueries",
+      "CTE",
+      "Write a reporting query"
+    ]
+  },
+  {
+    "pattern": "Linked lists",
+    "problems": [
+      "Reverse Linked List",
+      "Merge Two Sorted Lists",
+      "Linked List Cycle",
+      "Middle of the Linked List",
+      "Remove Nth Node From End of List"
+    ],
+    "hint": "Draw pointer changes and handle null.",
+    "career": "SQL advanced",
+    "tasks": [
+      "Window functions",
+      "Indexes",
+      "Explain plan",
+      "Locks",
+      "Deadlocks",
+      "Optimize a query"
+    ]
+  },
+  {
+    "pattern": "Recursion and backtracking",
+    "problems": [
+      "Subsets",
+      "Permutations",
+      "Combination Sum",
+      "Letter Combinations of a Phone Number",
+      "Generate Parentheses"
+    ],
+    "hint": "Define choices, base case and undo.",
+    "career": "Security",
+    "tasks": [
+      "Authentication",
+      "Authorization",
+      "JWT",
+      "OAuth2",
+      "CSRF",
+      "Threat model an API"
+    ]
+  },
+  {
+    "pattern": "Trees I",
+    "problems": [
+      "Maximum Depth of Binary Tree",
+      "Invert Binary Tree",
+      "Same Tree",
+      "Symmetric Tree",
+      "Binary Tree Level Order Traversal"
+    ],
+    "hint": "Compare DFS and BFS.",
+    "career": "Testing",
+    "tasks": [
+      "JUnit",
+      "Mockito",
+      "Integration tests",
+      "Testcontainers",
+      "Contract tests",
+      "Write failure tests"
+    ]
+  },
+  {
+    "pattern": "Trees II",
+    "problems": [
+      "Validate Binary Search Tree",
+      "Lowest Common Ancestor of a Binary Search Tree",
+      "Diameter of Binary Tree",
+      "Kth Smallest Element in a BST",
+      "Binary Tree Right Side View"
+    ],
+    "hint": "Use bounds, subtree summaries and traversal.",
+    "career": "Architecture",
+    "tasks": [
+      "SOLID",
+      "Strategy",
+      "Factory",
+      "Adapter",
+      "Dependency inversion",
+      "Refactor a module"
+    ]
+  },
+  {
+    "pattern": "Graphs I",
+    "problems": [
+      "Flood Fill",
+      "Number of Islands",
+      "Max Area of Island",
+      "Clone Graph",
+      "Rotting Oranges"
+    ],
+    "hint": "Track visited nodes; model grid neighbors.",
+    "career": "Distributed systems",
+    "tasks": [
+      "Retries",
+      "Timeouts",
+      "Circuit breaker",
+      "Outbox",
+      "Messaging",
+      "Design reliable delivery"
+    ]
+  },
+  {
+    "pattern": "Graphs II",
+    "problems": [
+      "Course Schedule",
+      "Course Schedule II",
+      "Number of Provinces",
+      "Redundant Connection",
+      "Pacific Atlantic Water Flow"
+    ],
+    "hint": "Use topological sort, union-find or reverse reachability.",
+    "career": "Caching",
+    "tasks": [
+      "Cache aside",
+      "TTL",
+      "Invalidation",
+      "Redis",
+      "Stampede",
+      "Design cache"
+    ]
+  },
+  {
+    "pattern": "Greedy",
+    "problems": [
+      "Assign Cookies",
+      "Lemonade Change",
+      "Jump Game",
+      "Jump Game II",
+      "Gas Station"
+    ],
+    "hint": "Justify local choice with invariant or exchange argument.",
+    "career": "Operations",
+    "tasks": [
+      "Docker",
+      "Health checks",
+      "Logging",
+      "Metrics",
+      "CI",
+      "Write a runbook"
+    ]
+  },
+  {
+    "pattern": "Intervals",
+    "problems": [
+      "Merge Intervals",
+      "Insert Interval",
+      "Non-overlapping Intervals",
+      "Meeting Rooms",
+      "Minimum Number of Arrows to Burst Balloons"
+    ],
+    "hint": "Sort endpoints and define overlap.",
+    "career": "System design",
+    "tasks": [
+      "Requirements",
+      "Capacity",
+      "API contracts",
+      "Storage",
+      "Scaling",
+      "Design document service"
+    ]
+  },
+  {
+    "pattern": "DP I",
+    "problems": [
+      "Climbing Stairs",
+      "Min Cost Climbing Stairs",
+      "House Robber",
+      "House Robber II",
+      "Maximum Subarray"
+    ],
+    "hint": "Define state, recurrence and base cases.",
+    "career": "AI backend",
+    "tasks": [
+      "Model gateway",
+      "Streaming",
+      "Token budgets",
+      "Rate limits",
+      "Fallback",
+      "Design AI API"
+    ]
+  },
+  {
+    "pattern": "DP II",
+    "problems": [
+      "Coin Change",
+      "Longest Increasing Subsequence",
+      "Word Break",
+      "Partition Equal Subset Sum",
+      "Decode Ways"
+    ],
+    "hint": "Compare memoization and tabulation.",
+    "career": "RAG design",
+    "tasks": [
+      "Chunking",
+      "Retrieval",
+      "Reranking",
+      "Evaluation",
+      "Tenant isolation",
+      "Design RAG service"
+    ]
+  },
+  {
+    "pattern": "DP III",
+    "problems": [
+      "Unique Paths",
+      "Minimum Path Sum",
+      "Longest Common Subsequence",
+      "Edit Distance",
+      "Target Sum"
+    ],
+    "hint": "Define two-dimensional states and transitions.",
+    "career": "Agent design",
+    "tasks": [
+      "Tool schemas",
+      "State",
+      "Approval",
+      "Idempotency",
+      "Recovery",
+      "Design agent workflow"
+    ]
+  },
+  {
+    "pattern": "Tries and bits",
+    "problems": [
+      "Single Number",
+      "Counting Bits",
+      "Number of 1 Bits",
+      "Implement Trie (Prefix Tree)",
+      "Design Add and Search Words Data Structure"
+    ],
+    "hint": "Use bit invariants or prefix traversal.",
+    "career": "Portfolio",
+    "tasks": [
+      "Select projects",
+      "Write README",
+      "Add tests",
+      "Record metrics",
+      "Draw architecture",
+      "Record demo"
+    ]
+  },
+  {
+    "pattern": "Advanced search",
+    "problems": [
+      "Find Minimum in Rotated Sorted Array",
+      "Koko Eating Bananas",
+      "Capacity To Ship Packages Within D Days",
+      "Search a 2D Matrix",
+      "Time Based Key-Value Store"
+    ],
+    "hint": "Binary search on answer or indexed history.",
+    "career": "Career materials",
+    "tasks": [
+      "Target roles",
+      "Skills gap",
+      "Resume summary",
+      "Project bullets",
+      "GitHub cleanup",
+      "Review resume"
+    ]
+  },
+  {
+    "pattern": "Mixed patterns",
+    "problems": [
+      "Sort Colors",
+      "Longest Consecutive Sequence",
+      "Find All Anagrams in a String",
+      "Minimum Window Substring",
+      "Sliding Window Maximum"
+    ],
+    "hint": "Identify pattern without hints.",
+    "career": "Applications",
+    "tasks": [
+      "Find five roles",
+      "Match requirements",
+      "Tailor resume",
+      "Draft outreach",
+      "Track applications",
+      "Review responses"
+    ]
+  },
+  {
+    "pattern": "Advanced mixed",
+    "problems": [
+      "Merge k Sorted Lists",
+      "Word Search",
+      "Network Delay Time",
+      "Accounts Merge",
+      "Task Scheduler"
+    ],
+    "hint": "Compare heap, graph and greedy approaches.",
+    "career": "Technical practice",
+    "tasks": [
+      "Java timed round",
+      "SQL timed round",
+      "AI design round",
+      "DSA timed round",
+      "Behavioral STAR",
+      "Review gaps"
+    ]
+  },
+  {
+    "pattern": "Final mixed",
+    "problems": [
+      "Trapping Rain Water",
+      "LRU Cache",
+      "Median of Two Sorted Arrays",
+      "Binary Tree Maximum Path Sum",
+      "Serialize and Deserialize Binary Tree"
+    ],
+    "hint": "Timed practice; explain correctness and alternatives.",
+    "career": "Switch readiness",
+    "tasks": [
+      "Review weak topics",
+      "Explain capstone",
+      "Practice salary discussion",
+      "Apply to suitable roles",
+      "Follow up",
+      "Plan next month"
+    ]
+  }
+]
