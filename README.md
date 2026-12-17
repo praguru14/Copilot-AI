@@ -60,3 +60,23 @@ ollama pull qwen2.5:3b
 Keep Ollama running (use `ollama serve` if it is not already running). Start the academy as above, then open the tutor panel at the bottom of the dashboard. The default model is qwen2.5:3b; set the OLLAMA_MODEL environment variable before starting Python to use another installed model. Initial model download requires internet; inference uses localhost. The tutor receives the selected lesson and recent chat messages, not personal notes. Chat history is temporary and clears on reload. Model output can be incorrect; verify code and technical claims. No paid API key is required. The old ZIP in this repository is V3; use the current source files instead.
 
 API: GET /api/tutor/status and POST /api/tutor/chat. No authentication; keep both services local.
+
+
+## Career mastery upgrade
+
+24 weeks, 144 days: 90 minutes AI, 60 minutes DSA, 30 minutes backend/career. Five named DSA problems per week (120 distinct problems), plus 24 revision days. Start with Java arrays and hashing, progress through graphs and DP, then mixed timed problems. Search the named problems on your preferred coding platform; no paid subscription is required by the academy itself (individual platform problems may be restricted). Hints are pattern-level, not full solutions. Record independent solutions, complexity and edge cases. The revision queue lists attempted and assisted problems.
+
+Daily backend/career tasks cover Java, Spring, SQL, security, testing, distributed systems, system design, AI architecture, portfolio, resume, applications and follow-ups. Separate SQLite career_progress table preserves existing AI progress. Save practice explicitly before changing days. The practice JSON export is a record only; for full restorable backups stop the server and copy academy.sqlite3. No automatic code execution, job applications or readiness guarantee.
+
+```mermaid
+flowchart LR
+    D[Daily lesson] --> A[90 min AI]
+    D --> S[60 min DSA]
+    D --> C[30 min career]
+    S --> R[Revision queue]
+    A --> DB[(SQLite)]
+    S --> DB
+    C --> DB
+```
+
+Upgrade: stop app, back up SQLite, git pull origin local-learning, double-click start.bat. No new dependencies. Runtime and browser tests pending.
