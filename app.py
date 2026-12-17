@@ -92,6 +92,26 @@ def tutor_chat(p:TutorRequest):
     if not answer: raise HTTPException(502,'Empty model response')
     return {'answer':answer,'model':MODEL}
 
+# Independent career practice progress, preserving AI lesson records.
+with closing(connect()) as c,c:
+    c.execute("CREATE TABLE IF NOT EXISTS career_progress (day TEXT PRIMARY KEY REFERENCES lessons(id), status TEXT NOT NULL, notes TEXT NOT NULL, backend_done INTEGER NOT NULL)")
+@app.get('/api/career')
+def career():
+    with closing(connect()) as c:
+        rows=c.execute('SELECT day,status,notes,backend_done FROM career_progress').fetchall()
+    return {'weeks':json.loads((ROOT/'career_plan.json').read_text(encoding='utf-8')),'progress':{k:{'status':s,'notes':n,'backend_done':bool(b)} for k,s,n,b in rows}}
+class CareerProgress(BaseModel):
+    status:str=''
+    notes:str=Field(default='',max_length=20000)
+    backend_done:bool=False
+@app.put('/api/career/{day}')
+def career_save(day:str,p:CareerProgress):
+    if p.status not in ('','attempted','with_help','independent','revised'): raise HTTPException(422,'Invalid status')
+    with closing(connect()) as c,c:
+        if not c.execute('SELECT 1 FROM lessons WHERE id=?',(day,)).fetchone(): raise HTTPException(422,'Invalid day')
+        c.execute('INSERT INTO career_progress VALUES(?,?,?,?) ON CONFLICT(day) DO UPDATE SET status=excluded.status,notes=excluded.notes,backend_done=excluded.backend_done',(day,p.status,p.notes,int(p.backend_done)))
+    return {'saved':True}
+
 if __name__=='__main__':
     import uvicorn
     uvicorn.run(app,host='127.0.0.1',port=8000)
