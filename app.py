@@ -112,6 +112,34 @@ def career_save(day:str,p:CareerProgress):
         c.execute('INSERT INTO career_progress VALUES(?,?,?,?) ON CONFLICT(day) DO UPDATE SET status=excluded.status,notes=excluded.notes,backend_done=excluded.backend_done',(day,p.status,p.notes,int(p.backend_done)))
     return {'saved':True}
 
+
+# Require HTTP Basic authentication for hosted deployments.
+import os, secrets, base64, binascii
+from fastapi import Request
+from fastapi.responses import JSONResponse
+
+@app.middleware("http")
+async def protect_academy(request: Request, call_next):
+    password = os.getenv("ACADEMY_PASSWORD")
+    if not password and not os.getenv("RENDER"):
+        return await call_next(request)
+    if not password:
+        return JSONResponse({"detail": "Authentication not configured"}, status_code=503)
+    valid = False
+    try:
+        scheme, encoded = request.headers.get("Authorization", "").split(" ", 1)
+        if scheme.lower() == "basic":
+            username, supplied = base64.b64decode(encoded, validate=True).split(b":", 1)
+            valid = secrets.compare_digest(username, b"academy") & secrets.compare_digest(supplied, password.encode())
+    except (ValueError, binascii.Error):
+        pass
+    if not valid:
+        return JSONResponse({"detail": "Authentication required"}, status_code=401,
+                            headers={"WWW-Authenticate": 'Basic realm="Academy", charset="UTF-8"', "Cache-Control": "no-store"})
+    response = await call_next(request)
+    response.headers["Cache-Control"] = "no-store"
+    return response
+
 if __name__=='__main__':
     import uvicorn
     uvicorn.run(app,host='127.0.0.1',port=8000)
