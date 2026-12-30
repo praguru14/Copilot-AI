@@ -1,0 +1,424 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Self Assessment</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101827;color:#edf3fa;font:16px/1.5 system-ui}main{max-width:900px;margin:auto;padding:24px 16px}a,small,b{color:#79e2cb}h1,h2,p{margin:8px 0}h1{font-size:clamp(30px,6vw,48px)}section,details{border:1px solid #384962;background:#182439;padding:18px;border-radius:16px;margin:18px 0}nav,.line{display:flex;align-items:center;gap:10px;flex-wrap:wrap}nav{justify-content:space-between}button,select,textarea{font:inherit;background:#22324b;color:inherit;border:1px solid #516584;padding:9px;border-radius:9px}button,summary,select,label{cursor:pointer}button:disabled{opacity:.45}button:hover{border-color:#79e2cb}progress,textarea{width:100%;accent-color:#79e2cb}textarea{margin-top:6px}label.task{display:grid;grid-template-columns:24px 62px 1fr;align-items:start;padding:14px 0;gap:7px;border-top:1px solid #36465b}input{width:18px;height:18px;accent-color:#79e2cb}label:has(:checked) span{color:#9cadae;text-decoration:line-through}small{letter-spacing:.06em}#status{color:#ffd297}#date{max-width:100%}summary{font-weight:600}
+</style></head><body><main>
+<nav><a href="/">← Academy</a><small>JAN – MAR 2027</small></nav>
+<h1>Self Assessment</h1>
+<p>90 days · 90 minutes daily · 135 hours</p>
+<progress id="meter" max="90" value="0"></progress>
+<nav><span id="count" aria-live="polite"></span><button id="resume">First unfinished day</button></nav>
+<details><summary>How to use the plan</summary>
+<p>January builds Java and Spring foundations. February adds services, Spring AI and retrieval. March focuses on reliability, design and timed practice. This is a standalone 90-minute track. Use the Academy lessons inside the AI block.</p>
+<p>Work with synthetic tickets. Keep your Java project and personal application log private. No paid key is required. Use canned JSON responses or a local model. Label simulated results. Never upload confidential work data.</p>
+<p>Each full week includes five coding problems, twenty recall questions, one system design, one working AI feature, ten targeted applications and a Sunday mock. For short days in the first and last weeks follow the checklist.</p>
+<p>Score Sunday mocks from 0 to 2 each on correctness, tests, complexity, trade-offs and clarity. Give 0 for missing, 1 for partial and 2 for clear independent work. Retry the weakest item within seven days.</p>
+<p><a href="https://dev.java/learn/">Java</a> · <a href="https://spring.io/guides">Spring guides</a> · <a href="https://docs.spring.io/spring-ai/reference/">Spring AI</a> · <a href="https://academy.claude.com/courses">Claude Academy</a> · <a href="https://leetcode.com/problemset/">Coding problems</a> · <a href="https://sqlbolt.com/">SQLBolt</a></p></details>
+<nav><button id="prev">← Back</button><select id="date" aria-label="Choose day"></select><button id="next">Next →</button></nav>
+<section><small id="phase"></small><h2 id="topic"></h2><p id="goal"></p><div id="tasks"></div>
+<label for="notes">Results, score and next retry</label><textarea id="notes" rows="3" placeholder="What worked? Which test failed? What will you retry?"></textarea>
+<p id="status" role="status"></p></section>
+<p>Progress and notes stay in this browser, separately from Academy backups. Clearing site data removes them.</p>
+<button id="export">Export progress</button>
+</main><script>
+const weeks = [
+  [
+    "Core Java",
+    [
+      "implement value equality for a Product key",
+      "compare HashMap and TreeMap on duplicate keys",
+      "make an immutable Cart with a defensive copy",
+      "handle a missing item with Optional",
+      "write a generic maxBy helper"
+    ],
+    [
+      "Two Sum",
+      "Valid Anagram",
+      "Contains Duplicate",
+      "Group Anagrams",
+      "Top K Frequent Elements"
+    ],
+    [
+      "write a classification prompt for five tickets",
+      "compare zero-shot and two examples",
+      "specify a JSON response",
+      "reject missing fields in Java",
+      "check whether each label matches its evidence"
+    ],
+    "model tickets and labels with keys",
+    "Ticket classifier with five tests",
+    "Why can a mutable map key disappear?"
+  ],
+  [
+    "Streams and testing",
+    [
+      "group tickets by severity",
+      "rank totals with a tie breaker",
+      "flatten lists with flatMap",
+      "handle empty groups and null inputs",
+      "write parameterized JUnit cases"
+    ],
+    [
+      "Valid Palindrome",
+      "Two Sum II",
+      "3Sum",
+      "Container With Most Water",
+      "Move Zeroes"
+    ],
+    [
+      "start a free-access Claude Academy lesson or read the academy notes",
+      "define a prompt template",
+      "make a Java model interface",
+      "implement a deterministic fake",
+      "compare expected and actual classifications"
+    ],
+    "count tickets per label including zero counts",
+    "CLI ticket summary with reproducible output",
+    "When does a stream become hard to debug?"
+  ],
+  [
+    "Spring Boot APIs",
+    [
+      "create a ticket controller with constructor injection",
+      "validate request DTOs",
+      "map exceptions to HTTP errors",
+      "add filtering and pagination",
+      "test with MockMvc"
+    ],
+    [
+      "Best Time to Buy and Sell Stock",
+      "Longest Substring Without Repeating Characters",
+      "Minimum Size Subarray Sum",
+      "Permutation in String",
+      "Longest Repeating Character Replacement"
+    ],
+    [
+      "describe a model request in JSON",
+      "parse a fixed reply",
+      "detect malformed output",
+      "map timeouts to a safe response",
+      "test the full endpoint with a fake"
+    ],
+    "specify POST and GET contracts with sample errors",
+    "Ticket classification REST endpoint",
+    "How do you prevent invalid model output from reaching clients?"
+  ],
+  [
+    "Persistence and concurrency",
+    [
+      "map a JPA entity",
+      "trace a transaction rollback",
+      "find an N+1 query in logs",
+      "simulate concurrent ticket updates",
+      "bound a thread pool"
+    ],
+    [
+      "Valid Parentheses",
+      "Min Stack",
+      "Daily Temperatures",
+      "Evaluate Reverse Polish Notation",
+      "Next Greater Element I"
+    ],
+    [
+      "build ten labelled examples",
+      "calculate precision",
+      "calculate recall",
+      "classify failure types",
+      "compare prompt versions on the same cases"
+    ],
+    "compare a composite index with a table scan using EXPLAIN",
+    "Persisted results and a baseline evaluation report",
+    "What breaks when two workers update the same row?"
+  ],
+  [
+    "Service boundaries",
+    [
+      "split intake and processing responsibilities",
+      "write an idempotency test",
+      "set a timeout budget",
+      "implement capped retry with backoff",
+      "test a downstream failure"
+    ],
+    [
+      "Binary Search",
+      "Search Insert Position",
+      "Search a 2D Matrix",
+      "Find Minimum in Rotated Sorted Array",
+      "Search in Rotated Sorted Array"
+    ],
+    [
+      "map a Spring AI chat request",
+      "configure a fake adapter",
+      "compare a local model with the fake or replay fixtures",
+      "record latency",
+      "add a fallback path"
+    ],
+    "design an idempotent order service",
+    "Resilient model adapter with failure tests",
+    "When is a retry unsafe?"
+  ],
+  [
+    "Messaging and retrieval",
+    [
+      "define an event schema",
+      "handle duplicate events",
+      "simulate out-of-order delivery",
+      "route failed events for review",
+      "test consumer restart"
+    ],
+    [
+      "Reverse Linked List",
+      "Merge Two Sorted Lists",
+      "Linked List Cycle",
+      "Remove Nth Node From End",
+      "Reorder List"
+    ],
+    [
+      "split a sample FAQ into chunks",
+      "assign stable source IDs",
+      "implement keyword retrieval",
+      "calculate cosine similarity on sample vectors",
+      "compare top-three results"
+    ],
+    "design an outbox and its recovery flow",
+    "Searchable FAQ with ranked source IDs",
+    "How would you avoid duplicate side effects?"
+  ],
+  [
+    "RAG and caching",
+    [
+      "define cache keys",
+      "set expiry by data type",
+      "invalidate after writes",
+      "simulate simultaneous misses",
+      "measure cache hit rate"
+    ],
+    [
+      "Invert Binary Tree",
+      "Maximum Depth of Binary Tree",
+      "Same Tree",
+      "Diameter of Binary Tree",
+      "Binary Tree Level Order Traversal"
+    ],
+    [
+      "assemble context with source IDs",
+      "require citations in each answer",
+      "check cited IDs exist",
+      "reject unsupported claims",
+      "test no-answer behaviour"
+    ],
+    "design a document retrieval API with access checks",
+    "Grounded FAQ endpoint with ten evaluation cases",
+    "How do you distinguish retrieval errors from answer errors?"
+  ],
+  [
+    "Observability and tools",
+    [
+      "add request IDs",
+      "record request duration",
+      "calculate p95 from fixtures",
+      "redact log fields",
+      "write a health check"
+    ],
+    [
+      "Kth Largest Element in an Array",
+      "Last Stone Weight",
+      "K Closest Points to Origin",
+      "Task Scheduler",
+      "Merge k Sorted Lists"
+    ],
+    [
+      "define a read-only lookup tool",
+      "validate arguments",
+      "enforce a tool allowlist",
+      "cap iterations",
+      "test untrusted document instructions"
+    ],
+    "trace a slow request across services",
+    "Bounded tool workflow and trace sample",
+    "When should you use a fixed workflow instead of an agent?"
+  ],
+  [
+    "Scalable services",
+    [
+      "estimate requests per second",
+      "compare optimistic and pessimistic locks",
+      "partition requests by tenant",
+      "implement a rate limiter",
+      "load-test the local API"
+    ],
+    [
+      "Number of Islands",
+      "Flood Fill",
+      "Clone Graph",
+      "Rotting Oranges",
+      "Course Schedule"
+    ],
+    [
+      "build a regression suite",
+      "measure retrieval recall at three",
+      "compare two chunk sizes",
+      "record latency versus quality",
+      "document the selected configuration"
+    ],
+    "design a URL shortener with traffic estimates",
+    "Performance table and architecture diagram",
+    "Which bottleneck would you tackle first?"
+  ],
+  [
+    "Reliability",
+    [
+      "explain JVM heap versus stack",
+      "inspect a thread dump from a sample app",
+      "reproduce thread starvation",
+      "cancel a slow future",
+      "test recovery after restart"
+    ],
+    [
+      "Merge Intervals",
+      "Insert Interval",
+      "Non-overlapping Intervals",
+      "Meeting Rooms",
+      "Jump Game"
+    ],
+    [
+      "add a request size limit",
+      "truncate excess context",
+      "set token budgets",
+      "track failed calls",
+      "compare graceful degradation strategies"
+    ],
+    "design a notification queue and delivery guarantees",
+    "Failure simulation and recovery runbook",
+    "What happens when the model is unavailable for an hour?"
+  ],
+  [
+    "Delivery and design",
+    [
+      "package the app",
+      "externalise configuration",
+      "test migrations on a scratch DB",
+      "run integration tests",
+      "outline a rollback"
+    ],
+    [
+      "Climbing Stairs",
+      "House Robber",
+      "Coin Change",
+      "Longest Increasing Subsequence",
+      "Word Break"
+    ],
+    [
+      "review a Claude Academy module or existing lessons",
+      "test ambiguous queries",
+      "add a human review path",
+      "verify access boundaries",
+      "prepare a two-minute demo"
+    ],
+    "design a multi-tenant knowledge service",
+    "Runnable demo with setup instructions and trade-offs",
+    "Where does tenant isolation need enforcement?"
+  ],
+  [
+    "Full practice rounds",
+    [
+      "debug a failing collection test",
+      "review a transactional service",
+      "design a paginated endpoint",
+      "fix duplicate event handling",
+      "explain an architecture decision in five minutes"
+    ],
+    [
+      "Product of Array Except Self",
+      "Minimum Window Substring",
+      "Lowest Common Ancestor of a Binary Search Tree",
+      "Pacific Atlantic Water Flow",
+      "House Robber II"
+    ],
+    [
+      "explain embeddings without slides",
+      "defend retrieval choices",
+      "interpret a confusion matrix",
+      "diagnose a fabricated answer",
+      "compare model and rule-based approaches"
+    ],
+    "design a ticket triage system end to end",
+    "Portfolio case study with measured results",
+    "Walk through your design and defend the biggest compromise."
+  ]
+]
+const extra = {
+  0:['Baseline',[30,'Solve a frequency-count problem in Java. Test empty and repeated inputs.'],[20,'Explain an HTTP request from controller to database.'],[20,'Describe prompts, tokens and context using a ticket example.'],[20,'Draft a one-page CV and shortlist five backend roles.']],
+  1:['Set up the project',[30,'Create a local Java project with a passing JUnit test.'],[20,'Write a SQL query for the three most common ticket labels.'],[20,'Create five synthetic tickets and expected labels.'],[20,'Tailor your CV and apply to two roles.']],
+  2:['First Sunday mock',[25,'Code a duplicate detector without hints.'],[25,'Explain dependency injection and a transaction failure aloud.'],[20,'Sketch a classification API and its test plan.'],[20,'Score the mock using the rubric and record two gaps.']],
+  87:['Final coding assessment',[35,'Solve a previously missed medium problem from scratch.'],[25,'Refactor your Java solution and add edge-case tests.'],[15,'Compare time and space complexity with your baseline.'],[15,'Send two targeted applications.']],
+  88:['Final design assessment',[35,'Draw the ticket service with a queue, database and retrieval step.'],[20,'Write a SQL report on failed requests by day.'],[20,'Demo one successful AI case and one safe failure.'],[15,'Update your CV with a result you can demonstrate.']],
+  89:['Quarter review',[30,'Repeat the baseline tasks without notes and compare accuracy.'],[25,'Present the capstone and answer three trade-off questions.'],[20,'Compare weekly scores and list three remaining gaps.'],[15,'Review application responses and choose next month’s focus.']]
+}
+const design=['List assumptions and estimate load','Draw the schema and API','Trace the happy path','Test a failure and recovery path','Defend one trade-off and revise the sketch']
+function plan(i){
+  if(extra[i]) return extra[i]
+  const w=Math.floor((i-3)/7), d=(i-3)%7
+  const [theme,java,problems,ai,system,build,question]=weeks[w]
+  if(d===5) return [theme+' · Build',[45,build+'. Run a success and a failure case.'],[20,'Finish the design exercise — '+system+'.'],[15,'Retry the hardest coding problem without notes.'],[10,'Check the application log and line up next week’s roles.']]
+  if(d===6) return [theme+' · Sunday mock',[25,'Solve '+problems[2]+' from memory with tests.'],[20,question+' Give one concrete example.'],[20,'Present your design and demo this week’s AI work.'],[15,'Score yourself out of 10 and schedule a retry.'],[10,'Review responses and send two follow-ups where appropriate.']]
+  return [theme,[25,'Java / Spring — '+java[d]+'. Answer four questions aloud. What is it? How does it work? When does it fail? How would you test it?'],[20,'DSA — '+problems[d]+'. Write Java code, two tests and complexity. If stuck, log a retry.'],[20,'AI — '+ai[d]+'. Save one example and its expected output.'],[10,'SQL / design — '+system+'. '+design[d]+'.'],[15,'Apply to two shortlisted backend or AI integration roles. Log the next step privately.']]
+}
+const $=id=>document.getElementById(id), key='academy.self.assessment.2027.v1'
+let state={}, day=0
+try{state=JSON.parse(localStorage.getItem(key)||'{}')}catch{$('status').textContent='Browser storage unavailable. Export before leaving.'}
+function completed(i){return plan(i).slice(1).every((_,j)=>state[i]?.[j])}
+function totals(){
+  let total=0
+  for(let i=0;i<90;i++){
+    const done=completed(i)
+    total+=Number(done)
+    $('date').options[i].text=(done?'✓ ':'')+'Day '+(i+1)+' · '+new Date(Date.UTC(2027,0,1+i)).toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',timeZone:'UTC'})
+  }
+  $('meter').value=total
+  $('count').textContent=total+' of 90 days complete'
+}
+function save(){
+  try{localStorage.setItem(key,JSON.stringify(state))}catch{$('status').textContent='Unable to save. Export before leaving.'}
+}
+function show(i){
+  day=i
+  const [title,...tasks]=plan(day)
+  const entry=state[day]??={}
+  $('date').value=i
+  $('prev').disabled=i===0
+  $('next').disabled=i===89
+  $('phase').textContent=(extra[i]?'CHECKPOINT':'WEEK '+(1+Math.floor((i-3)/7)))+' · 90 MIN'
+  $('topic').textContent=title
+  $('goal').textContent=extra[i]?'':'Weekly deliverable — '+weeks[Math.floor((i-3)/7)][5]
+  $('tasks').replaceChildren()
+  tasks.forEach(([minutes,task],j)=>{
+    const label=document.createElement('label'),input=document.createElement('input'),time=document.createElement('b'),description=document.createElement('span')
+    label.className='task'
+    input.type='checkbox'
+    input.checked=!!entry[j]
+    input.onchange=()=>{entry[j]=input.checked;save();totals()}
+    time.textContent=minutes+' min'
+    description.textContent=task
+    label.append(input,time,description)
+    $('tasks').append(label)
+  })
+  $('notes').value=entry.notes||''
+  $('notes').oninput=()=>{entry.notes=$('notes').value;save()}
+}
+for(let i=0;i<90;i++)$('date').add(new Option('',i))
+$('date').onchange=()=>show(Number($('date').value))
+$('prev').onclick=()=>show(day-1)
+$('next').onclick=()=>show(day+1)
+$('resume').onclick=()=>{let i=0;while(i<89&&completed(i))i++;show(i)}
+$('export').onclick=()=>{
+  const a=document.createElement('a')
+  a.href=URL.createObjectURL(new Blob([JSON.stringify(state,null,2)],{type:'application/json'}))
+  a.download='self-assessment-2027.json'
+  a.click()
+  setTimeout(()=>URL.revokeObjectURL(a.href),1000)
+}
+totals()
+$('resume').click()
+</script></body></html>
