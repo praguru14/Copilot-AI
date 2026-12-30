@@ -2,7 +2,9 @@
 
 1 January – 31 March 2027 · 90 days · 135 hours
 
-[Launch locally](http://127.0.0.1:8000/self-assessment) after starting [the academy](../README.md). You can also open [index.html](index.html) directly in a browser. Use the same browser and address each time. Checklists and notes use browser storage, separate from SQLite. Export a JSON copy for your records. Keep exports private.
+[Launch locally](http://127.0.0.1:8000/self-assessment) after starting [the academy](../README.md). You can also open [index.html](index.html) directly in a browser. Use the same browser and address each time. Checklists and notes use browser storage, separate from SQLite. Each day has a problem, an example and a hint. Write your solution, tick tasks and record notes and an optional score from 0 to 10. The editor stores text and does not run code.
+
+Use **Download progress** to save a private JSON backup. On another device, choose **Upload progress**, select that file and review the counts before choosing **Replace progress**. Download current progress first if you want to keep both copies. Upload accepts earlier non-empty checklist exports too. It replaces the full tracker and does not merge devices. Keep backups out of Git. No database or model key is needed.
 
 ## Daily schedule
 
