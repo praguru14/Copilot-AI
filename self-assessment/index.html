@@ -1,27 +1,37 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Self Assessment</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Self Assessment · 90 days</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#101827;color:#edf3fa;font:16px/1.5 system-ui}main{max-width:900px;margin:auto;padding:24px 16px}a,small,b{color:#79e2cb}h1,h2,p{margin:8px 0}h1{font-size:clamp(30px,6vw,48px)}section,details{border:1px solid #384962;background:#182439;padding:18px;border-radius:16px;margin:18px 0}nav,.line{display:flex;align-items:center;gap:10px;flex-wrap:wrap}nav{justify-content:space-between}button,select,textarea{font:inherit;background:#22324b;color:inherit;border:1px solid #516584;padding:9px;border-radius:9px}button,summary,select,label{cursor:pointer}button:disabled{opacity:.45}button:hover{border-color:#79e2cb}progress,textarea{width:100%;accent-color:#79e2cb}textarea{margin-top:6px}label.task{display:grid;grid-template-columns:24px 62px 1fr;align-items:start;padding:14px 0;gap:7px;border-top:1px solid #36465b}input{width:18px;height:18px;accent-color:#79e2cb}label:has(:checked) span{color:#9cadae;text-decoration:line-through}small{letter-spacing:.06em}#status{color:#ffd297}#date{max-width:100%}summary{font-weight:600}
-</style></head><body><main>
-<nav><a href="/">← Academy</a><small>JAN – MAR 2027</small></nav>
-<h1>Self Assessment</h1>
-<p>90 days · 90 minutes daily · 135 hours</p>
-<progress id="meter" max="90" value="0"></progress>
-<nav><span id="count" aria-live="polite"></span><button id="resume">First unfinished day</button></nav>
-<details><summary>How to use the plan</summary>
-<p>January builds Java and Spring foundations. February adds services, Spring AI and retrieval. March focuses on reliability, design and timed practice. This is a standalone 90-minute track. Use the Academy lessons inside the AI block.</p>
-<p>Work with synthetic tickets. Keep your Java project and personal application log private. No paid key is required. Use canned JSON responses or a local model. Label simulated results. Never upload confidential work data.</p>
-<p>Each full week includes five coding problems, twenty recall questions, one system design, one working AI feature, ten targeted applications and a Sunday mock. For short days in the first and last weeks follow the checklist.</p>
-<p>Score Sunday mocks from 0 to 2 each on correctness, tests, complexity, trade-offs and clarity. Give 0 for missing, 1 for partial and 2 for clear independent work. Retry the weakest item within seven days.</p>
-<p><a href="https://dev.java/learn/">Java</a> · <a href="https://spring.io/guides">Spring guides</a> · <a href="https://docs.spring.io/spring-ai/reference/">Spring AI</a> · <a href="https://academy.claude.com/courses">Claude Academy</a> · <a href="https://leetcode.com/problemset/">Coding problems</a> · <a href="https://sqlbolt.com/">SQLBolt</a></p></details>
-<nav><button id="prev">← Back</button><select id="date" aria-label="Choose day"></select><button id="next">Next →</button></nav>
-<section><small id="phase"></small><h2 id="topic"></h2><p id="goal"></p><div id="tasks"></div>
-<label for="notes">Results, score and next retry</label><textarea id="notes" rows="3" placeholder="What worked? Which test failed? What will you retry?"></textarea>
-<p id="status" role="status"></p></section>
-<p>Progress and notes stay in this browser, separately from Academy backups. Clearing site data removes them.</p>
-<button id="export">Export progress</button>
-</main><script>
+*{box-sizing:border-box}body{margin:0;background:#10141e;color:#eff2fb;font:16px/1.55 system-ui,sans-serif;--line:#30384b;--mint:#88e5ca;--soft:#b3bdd3}header,nav,.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}header,main{max-width:1220px;margin:auto;padding:20px 4%}header{border-bottom:1px solid var(--line)}main{display:grid;grid-template-columns:270px minmax(0,1fr);gap:38px;padding-top:34px}button,input,select,textarea{font:inherit;color:inherit;border:1px solid #43506a;background:#1c2333;padding:9px 13px;border-radius:9px}button,summary,select,label{cursor:pointer}button:hover{border-color:var(--mint)}button:disabled{opacity:.35}button.primary,.days button.selected{background:var(--mint);color:#10231f;border-color:transparent;font-weight:700}button,small,summary,select,.meta{font-size:14px}a,b,summary,.tag{color:var(--mint)}.tag{letter-spacing:1.6px;text-transform:uppercase;font-size:13px;font-weight:700}.logo{display:inline-grid;place-items:center;background:var(--mint);border-radius:10px;width:34px;height:34px;color:#10231f;margin-right:10px}h1,h2,h3,p{margin:0 0 12px}h1{font-size:clamp(26px,4vw,38px);letter-spacing:-1px;line-height:1.2;margin:12px 0}h2{font-size:21px}small,.meta,.soft{color:var(--soft)}section,dialog{background:#191f2e;border:1px solid var(--line);padding:22px;border-radius:17px;margin:18px 0;color:inherit}aside section{margin:0 0 16px;padding:17px}progress{width:100%;height:10px;accent-color:var(--mint)}.days{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;text-align:center;margin:14px -6px}.days button{border:1px solid transparent;padding:6px 0;background:transparent;font-variant-numeric:tabular-nums}.days button.done{background:#21483f;color:var(--mint)}.days button.partial{border-bottom:2px solid #bba6fa}.days button:hover{border-color:white}.days small{font-size:12px}details{margin:13px 0}summary{font-weight:600}textarea{display:block;width:100%;resize:vertical;background:#101622;margin-top:7px;tab-size:2}#answer,pre{font:15px/1.6 ui-monospace,monospace}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#121725;border-left:3px solid #b4a1ff;padding:12px;color:#dfd6ff}label.task{display:flex;gap:12px;align-items:baseline;padding:15px 0;border-top:1px solid var(--line)}input[type=checkbox]{width:18px;height:18px;flex:none;accent-color:var(--mint);align-self:flex-start;margin:4px 0}label.task b{min-width:54px;font-size:14px}label:has(:checked) span{text-decoration:line-through;color:var(--soft)}#score{width:80px}dialog{margin:auto;width:min(420px,95vw)}dialog::backdrop{background:#050811bb}#status{color:#ffda9f;margin:0;overflow-wrap:anywhere}#status:empty{display:none}select{appearance:none;padding-right:28px;background: #202738 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='10'%3E%3Cpath d='M1 2l6 6 6-6' fill='none' stroke='white'/%3E%3C/svg%3E") no-repeat right 9px center}button:focus-visible,textarea:focus-visible{outline:2px solid #c6b3ff}#hint{margin:8px 0}#title{font-size:19px} #open{display:none}
+@media(max-width:800px){main{display:flex;flex-direction:column;gap:0;padding-top:15px}#open{display:block}aside section,section{padding:15px}#calendar:not(.visible){display:none}aside details{margin:6px 0}#side{display:none}header{padding:14px 4%}.row{gap:7px}button{padding:9px}#topic{margin-top:9px}label.task{gap:8px}.days button{padding:9px 0}#desk{width:100%}}
+</style></head><body>
+<header><strong id="title"><span class="logo" aria-hidden="true">✓</span>Self Assessment</strong>
+<div class="row"><button id="export">Download progress</button><button id="upload">Upload progress</button><input type="file" id="file" hidden accept=".json,application/json"></div></header>
+<main><aside>
+<section><div class="row"><strong id="count"></strong><button id="open" aria-expanded="false">Calendar</button></div>
+<progress id="meter" max="90" value="0" aria-label="Completed days"></progress>
+<div id="calendar"><nav><select id="month" aria-label="Calendar month"><option>January</option><option>February</option><option>March</option></select><small>2027</small></nav>
+<div class="days" id="days"></div><small>Green fill · complete<br>Purple line · started</small></div>
+<div class="row" style="margin-top:12px"><button id="resume">First unfinished day</button><small id="saved" role="status"></small></div></section>
+<p id="status" role="alert"></p><small>Saved in this browser. Download a JSON backup to move devices or keep a copy. Upload reads your file locally.</small>
+<details><summary>Study guide & resources</summary><p>Use the challenge during the coding or build block. On Sundays, score each area from 0 to 2 for correctness, tests, complexity, trade-offs and clarity. Revisit your weakest area within seven days.</p><p>Use synthetic data and mock replies if you have no model key. Keep personal application records private.</p>
+<a href="https://dev.java/learn/">Java</a> · <a href="https://spring.io/guides">Spring</a> · <a href="https://docs.spring.io/spring-ai/reference/">Spring AI</a> · <a href="https://academy.claude.com/courses">Claude Academy</a> · <a href="https://sqlbolt.com/">SQLBolt</a></details>
+<div id="side"><small>JAN – MAR 2027 · 135 HOURS</small></div>
+</aside><div id="desk">
+<nav><span class="tag" id="stamp"></span><div class="row"><button id="prev">Previous</button><button id="next">Next day</button></div></nav>
+<h1 id="topic"></h1><p class="soft" id="goal"></p>
+<section><div class="row"><span class="tag" id="kind"></span><small id="duration"></small></div>
+<h2 id="challenge" style="margin-top:10px"></h2><p id="prompt"></p><pre id="example"></pre>
+<details id="reveal"><summary>Show hint</summary><p id="hint"></p></details>
+<label for="answer"><strong>Your solution</strong></label>
+<textarea id="answer" rows="6" spellcheck="false" placeholder="Write code, pseudocode or your approach here…"></textarea>
+<small>Self-review only. Code stays as text.</small></section>
+<section><div class="row"><h2>Daily checklist</h2><small id="time"></small></div><div id="tasks"></div>
+<div class="row"><label for="notes">Notes & retries</label><label>Score <input id="score" type="number" min="0" max="10" step="1" placeholder="–"> / 10</label></div>
+<textarea id="notes" rows="3" placeholder="What worked? What will you revisit?"></textarea>
+<div class="row" style="margin-top:14px"><small id="completion"></small><button class="primary" id="advance">Next day</button></div></section>
+</div></main>
+<dialog id="confirm"><h2>Restore progress?</h2><p id="summary"></p><p>This replaces your current tracker on this device. Download a copy first to keep both.</p><div class="row"><button id="cancel">Cancel</button><button id="restore" class="primary">Replace progress</button></div></dialog>
+<script>
 const weeks = [
   [
     "Core Java",
@@ -352,9 +362,9 @@ const extra = {
   0:['Baseline',[30,'Solve a frequency-count problem in Java. Test empty and repeated inputs.'],[20,'Explain an HTTP request from controller to database.'],[20,'Describe prompts, tokens and context using a ticket example.'],[20,'Draft a one-page CV and shortlist five backend roles.']],
   1:['Set up the project',[30,'Create a local Java project with a passing JUnit test.'],[20,'Write a SQL query for the three most common ticket labels.'],[20,'Create five synthetic tickets and expected labels.'],[20,'Tailor your CV and apply to two roles.']],
   2:['First Sunday mock',[25,'Code a duplicate detector without hints.'],[25,'Explain dependency injection and a transaction failure aloud.'],[20,'Sketch a classification API and its test plan.'],[20,'Score the mock using the rubric and record two gaps.']],
-  87:['Final coding assessment',[35,'Solve a previously missed medium problem from scratch.'],[25,'Refactor your Java solution and add edge-case tests.'],[15,'Compare time and space complexity with your baseline.'],[15,'Send two targeted applications.']],
+  87:['Final coding assessment',[35,'Solve today’s pair-sum retest from scratch.'],[25,'Refactor your Java solution and add edge-case tests.'],[15,'Compare time and space complexity with your baseline.'],[15,'Send two targeted applications.']],
   88:['Final design assessment',[35,'Draw the ticket service with a queue, database and retrieval step.'],[20,'Write a SQL report on failed requests by day.'],[20,'Demo one successful AI case and one safe failure.'],[15,'Update your CV with a result you can demonstrate.']],
-  89:['Quarter review',[30,'Repeat the baseline tasks without notes and compare accuracy.'],[25,'Present the capstone and answer three trade-off questions.'],[20,'Compare weekly scores and list three remaining gaps.'],[15,'Review application responses and choose next month’s focus.']]
+  89:['Quarter review',[30,'Solve the progress audit and compare with your baseline.'],[25,'Present the capstone and answer three trade-off questions.'],[20,'Compare weekly scores and list three remaining gaps.'],[15,'Review application responses and choose next month’s focus.']]
 }
 const design=['List assumptions and estimate load','Draw the schema and API','Trace the happy path','Test a failure and recovery path','Defend one trade-off and revise the sketch']
 function plan(i){
@@ -365,33 +375,522 @@ function plan(i){
   if(d===6) return [theme+' · Sunday mock',[25,'Solve '+problems[2]+' from memory with tests.'],[20,question+' Give one concrete example.'],[20,'Present your design and demo this week’s AI work.'],[15,'Score yourself out of 10 and schedule a retry.'],[10,'Review responses and send two follow-ups where appropriate.']]
   return [theme,[25,'Java / Spring — '+java[d]+'. Answer four questions aloud. What is it? How does it work? When does it fail? How would you test it?'],[20,'DSA — '+problems[d]+'. Write Java code, two tests and complexity. If stuck, log a retry.'],[20,'AI — '+ai[d]+'. Save one example and its expected output.'],[10,'SQL / design — '+system+'. '+design[d]+'.'],[15,'Apply to two shortlisted backend or AI integration roles. Log the next step privately.']]
 }
-const $=id=>document.getElementById(id), key='academy.self.assessment.2027.v1'
-let state={}, day=0
-try{state=JSON.parse(localStorage.getItem(key)||'{}')}catch{$('status').textContent='Browser storage unavailable. Export before leaving.'}
-function completed(i){return plan(i).slice(1).every((_,j)=>state[i]?.[j])}
-function totals(){
-  let total=0
-  for(let i=0;i<90;i++){
-    const done=completed(i)
-    total+=Number(done)
-    $('date').options[i].text=(done?'✓ ':'')+'Day '+(i+1)+' · '+new Date(Date.UTC(2027,0,1+i)).toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',timeZone:'UTC'})
-  }
-  $('meter').value=total
-  $('count').textContent=total+' of 90 days complete'
+
+const examples=[
+  [
+    "Return two distinct zero-based indices whose values sum to the target, or an empty array.",
+    "[3,3,9], 6 → [0,1]",
+    "Check for the complement before storing the current index."
+  ],
+  [
+    "Do two lowercase strings have identical character counts?",
+    "silent, listen → true",
+    "Subtract counts from one shared frequency table."
+  ],
+  [
+    "Detect any repeated integer in a single pass.",
+    "[4,7,4] → true",
+    "What does Set.add return for an existing key?"
+  ],
+  [
+    "Group words that are permutations of one another. Order is irrelevant.",
+    "eat,tea,bat → [[eat,tea],[bat]]",
+    "Use a canonical key per group."
+  ],
+  [
+    "Return the k most frequent integers in any order. Assume a unique winning set.",
+    "[1,1,2,3,3,3], k=2 → [3,1]",
+    "Bucket keys by their counts."
+  ],
+  [
+    "Ignore punctuation and case. Does the remaining text read the same backwards?",
+    "No lemon, no melon! → true",
+    "Skip non-alphanumeric characters on both sides."
+  ],
+  [
+    "Find a pair in a sorted array using constant extra space. Return one-based indices.",
+    "[2,7,11,15], 9 → [1,2]",
+    "Which pointer should move when the sum is too small?"
+  ],
+  [
+    "List unique triples of values that sum to zero. No index reuse.",
+    "[-1,0,1,2,-1] → [[-1,-1,2],[-1,0,1]]",
+    "Sort and skip duplicate anchors."
+  ],
+  [
+    "Find the maximum area between two vertical lines spaced one unit apart.",
+    "[1,8,6,2,5,4,8,3,7] → 49",
+    "The shorter side limits the area."
+  ],
+  [
+    "Move zeros to the end in place. Keep other elements in order.",
+    "[0,3,0,2] → [3,2,0,0]",
+    "Track the next nonzero write position."
+  ],
+  [
+    "Maximise profit from one buy followed by one sale. Return zero for falling prices.",
+    "[7,1,5,3,6,4] → 5",
+    "Maintain the lowest earlier price."
+  ],
+  [
+    "Find the longest substring length with no repeated characters.",
+    "abba → 2",
+    "Never move the left boundary backwards."
+  ],
+  [
+    "Find the shortest contiguous window of positive integers reaching at least the target. Return zero if none.",
+    "[2,3,1,2,4,3], 7 → 2",
+    "Shrink while the window remains valid."
+  ],
+  [
+    "Does the text contain a permutation of the pattern as a contiguous substring?",
+    "ab, eidbaooo → true",
+    "Maintain counts for a window of the pattern length."
+  ],
+  [
+    "Find the longest run of one letter achievable by changing at most k uppercase letters.",
+    "AABABBA, k=1 → 4",
+    "Window length minus the largest count is the replacement cost."
+  ],
+  [
+    "Validate nesting for round, square and curly brackets.",
+    "([)] → false",
+    "Store expected closing brackets."
+  ],
+  [
+    "Design push, pop, top and minimum operations in constant time, including duplicate minima.",
+    "push 3,1,1 then pop → min 1",
+    "Store a running minimum with each value."
+  ],
+  [
+    "For each temperature, count days until a warmer one. Use zero if none.",
+    "[70,73,71,75] → [1,2,1,0]",
+    "Keep unresolved indices on a stack."
+  ],
+  [
+    "Evaluate postfix integer expressions with division towards zero.",
+    "5 2 - 4 * → 12",
+    "Pop the right operand first."
+  ],
+  [
+    "For each query value find the first larger element to its right in a distinct reference array. Use -1 if absent.",
+    "[4,1,2] in [1,3,4,2] → [-1,3,-1]",
+    "Resolve pending values when a larger one arrives."
+  ],
+  [
+    "Return the index of a target in a sorted distinct array in logarithmic time, or -1.",
+    "[1,3,6,8],6 → 2",
+    "Choose and maintain a search interval convention."
+  ],
+  [
+    "Return the first insertion index that preserves sorted order.",
+    "[1,3,5,6],2 → 1",
+    "Search for the first value at least as large as the target."
+  ],
+  [
+    "Search a matrix whose rows together form a sorted sequence, without copying it.",
+    "[[1,3],[6,9]],6 → true",
+    "Divide a flat index by the column count."
+  ],
+  [
+    "Find the minimum of a rotated sorted array with distinct values in logarithmic time.",
+    "[4,5,1,2,3] → 1",
+    "Compare the middle element with the last candidate."
+  ],
+  [
+    "Find a target index in a rotated distinct sorted array in logarithmic time, or -1.",
+    "[5,6,7,1,2,3],2 → 4",
+    "One half is always sorted."
+  ],
+  [
+    "Reverse a singly linked list without allocating new nodes.",
+    "1→2→3 becomes 3→2→1",
+    "Save the next reference before rewiring."
+  ],
+  [
+    "Merge two ascending linked lists by relinking their nodes.",
+    "[1,4] and [1,2] → [1,1,2,4]",
+    "A sentinel simplifies head handling."
+  ],
+  [
+    "Detect a cycle in a linked list using constant extra space.",
+    "A→B→C→B → true",
+    "Use two different traversal speeds."
+  ],
+  [
+    "Remove the nth node from the end in one pass. Assume n is valid.",
+    "[1,2,3], n=3 → [2,3]",
+    "Start from a dummy node and maintain a fixed gap."
+  ],
+  [
+    "Reorder a list in place by alternating first, last, second, second-last.",
+    "[1,2,3,4,5] → [1,5,2,4,3]",
+    "Split, reverse the second half, then weave."
+  ],
+  [
+    "Mirror a binary tree in place. Examples use level order.",
+    "[4,2,7,1,3] → [4,7,2,null,null,3,1]",
+    "Swap children at every visited node."
+  ],
+  [
+    "Count nodes on the longest root-to-leaf path. Empty depth is zero.",
+    "[1,null,2,3] → 3",
+    "Combine the two subtree depths."
+  ],
+  [
+    "Compare two trees for identical structure and values.",
+    "[1,2] and [1,null,2] → false",
+    "Handle both null cases before reading values."
+  ],
+  [
+    "Return the maximum number of edges on any path in a binary tree.",
+    "[1,2,3,4,5] → 3",
+    "Track the sum of child heights at each node."
+  ],
+  [
+    "Group binary tree values by depth from left to right.",
+    "[3,9,20,null,null,15,7] → [[3],[9,20],[15,7]]",
+    "Capture the queue size before processing each level."
+  ],
+  [
+    "Return the kth largest value including duplicates without sorting the full list.",
+    "[5,5,2,1], k=2 → 5",
+    "Maintain a min-heap of k elements."
+  ],
+  [
+    "Repeatedly remove the two heaviest stones and put back their positive difference. Return zero if none survive.",
+    "[2,7,4,1,8,1] → 1",
+    "Use a max-heap."
+  ],
+  [
+    "Return the k points closest to the origin. Any order is valid.",
+    "[[1,3],[-2,2]], k=1 → [[-2,2]]",
+    "Compare squared distances using long arithmetic."
+  ],
+  [
+    "Minimise time slots for unit tasks with n intervening slots between identical tasks. Idle slots are allowed.",
+    "AAABBB, n=2 → 8",
+    "Start with the most frequent task and count ties."
+  ],
+  [
+    "Merge k sorted linked lists into a sorted list.",
+    "[[1,4],[1,3],[],[2]] → [1,1,2,3,4]",
+    "Keep one live node per list in a heap."
+  ],
+  [
+    "Count four-directionally connected groups of ones.",
+    "110 / 010 / 001 → 2",
+    "Mark a cell when it enters the queue."
+  ],
+  [
+    "Recolour the four-connected component containing a given zero-based pixel.",
+    "11 / 10, start (0,0), colour 2 → 22 / 20",
+    "Handle an unchanged colour first."
+  ],
+  [
+    "Deep-copy a connected undirected graph from one node, preserving cycles.",
+    "A—B—C—A → a separate triangle",
+    "Map original nodes to copies before visiting neighbours."
+  ],
+  [
+    "Each minute, rotten fruit (2) infects adjacent fresh fruit (1). Empty cells are 0. Return minutes or -1 if unreachable.",
+    "211 / 110 / 011 → 4",
+    "Start BFS with all rotten cells."
+  ],
+  [
+    "Given [course,prerequisite] pairs, can all courses be completed?",
+    "2, [[1,0],[0,1]] → false",
+    "Count how many nodes a topological traversal removes."
+  ],
+  [
+    "Combine overlapping closed intervals, including endpoints that touch.",
+    "[[1,3],[3,6],[8,9]] → [[1,6],[8,9]]",
+    "Sort by start and extend the current end."
+  ],
+  [
+    "Insert a new closed interval into sorted disjoint intervals and merge overlaps.",
+    "[[1,2],[5,7]] + [2,6] → [[1,7]]",
+    "Process left, overlapping and right groups."
+  ],
+  [
+    "Remove the fewest intervals so remaining intervals do not overlap. Touching is allowed.",
+    "[[1,2],[2,3],[1,3]] → 1",
+    "Prefer the earliest finishing interval."
+  ],
+  [
+    "Can one person attend every meeting? End times may equal the next start.",
+    "[[0,10],[10,12],[8,9]] → false",
+    "Order meetings by start and inspect neighbours."
+  ],
+  [
+    "Each value is a maximum forward jump. Can you reach the last index from index zero?",
+    "[3,2,1,0,4] → false",
+    "Track the farthest reachable index."
+  ],
+  [
+    "Count ways to climb n stairs using steps of one or two.",
+    "n=5 → 8",
+    "Only two prior counts are needed."
+  ],
+  [
+    "Maximise the sum of non-adjacent house values on a street.",
+    "[2,7,9,3,1] → 12",
+    "Choose between skipping and taking the current house."
+  ],
+  [
+    "Find the fewest coins to form a target with unlimited positive denominations, or -1.",
+    "[1,3,4],6 → 2",
+    "Build minimum counts from amount zero."
+  ],
+  [
+    "Return the longest strictly increasing subsequence length. Values need not be contiguous.",
+    "[10,9,2,5,3,7,101,18] → 4",
+    "Keep the smallest tail for each length."
+  ],
+  [
+    "Can a string be split into dictionary words with reuse?",
+    "applepenapple, [apple,pen] → true",
+    "Track which prefix lengths can be formed."
+  ],
+  [
+    "Compute the product of every other entry for each index without division.",
+    "[1,2,0,4] → [0,0,8,0]",
+    "Combine prefix and suffix products."
+  ],
+  [
+    "Return the shortest substring containing all pattern characters with their multiplicities, or an empty string.",
+    "ADOBECODEBANC, ABC → BANC",
+    "Shrink only while all required counts are satisfied."
+  ],
+  [
+    "Find the lowest common ancestor of two existing keys in a binary search tree.",
+    "[6,2,8,0,4,7,9], keys 2 and 4 → 2",
+    "Stop when the keys split or one equals the current node."
+  ],
+  [
+    "Water flows downhill or level in four directions. Return cells reaching both top/left and bottom/right edges.",
+    "[[1,2],[4,3]] → [(0,1),(1,0),(1,1)]",
+    "Search uphill from each ocean and intersect visited cells."
+  ],
+  [
+    "Maximise the sum of non-adjacent house values on a circle. First and last are neighbours.",
+    "[2,3,2] → 3",
+    "Compare two linear cases and handle one house separately."
+  ]
+]
+const special=[
+  [
+    "Frequency winner",
+    "Return the most frequent ticket label. Break ties by first appearance.",
+    "bug, api, api, bug → bug",
+    "Count first, then scan in input order."
+  ],
+  [
+    "SQL label report",
+    "Write SQL to count tickets by label, sorting by count descending then name. Return the first three rows.",
+    "api,bug,api,ui,db → api 2, bug 1, db 1",
+    "Group before sorting."
+  ],
+  [
+    "Duplicate detector",
+    "Return the first repeated value encountered or null.",
+    "[7,4,4,7] → 4",
+    "Stop at the first unsuccessful set insertion."
+  ],
+  [
+    "Ambiguous ticket",
+    "Design a classifier that routes an uncertain ticket to manual review. Add a test.",
+    "“Something broke” → REVIEW",
+    "Define an explicit fallback label."
+  ],
+  [
+    "Stable ties",
+    "Rank teams by total runs descending, name ascending. Skip missing runs.",
+    "Blue 6, Amber 6, Red null → Amber, Blue",
+    "Define the comparator before sorting."
+  ],
+  [
+    "Invalid request",
+    "Specify the response and test when an empty ticket body reaches your API.",
+    "Blank text → HTTP 400, zero model calls",
+    "Validate before invoking the service."
+  ],
+  [
+    "Lost update",
+    "Two writers read version 3. A commits before B. Prevent a silent overwrite.",
+    "A succeeds, B receives conflict",
+    "Check the version in the update."
+  ],
+  [
+    "Duplicate request",
+    "Prevent a repeated request ID from triggering two model calls.",
+    "ID 42 twice → one stored response",
+    "Reserve a unique key before calling."
+  ],
+  [
+    "Retrieval tie",
+    "Rank documents by shared unique tokens, then ID. Show top two.",
+    "query “red car”, A “car”, B “car red”, C “red” → B,A",
+    "Use set intersection."
+  ],
+  [
+    "Missing citation",
+    "Reject references outside retrieved IDs and show rejected IDs.",
+    "retrieved A,B and cited B,C → reject C",
+    "Calculate a set difference."
+  ],
+  [
+    "Tool budget",
+    "Stop a tool loop after three calls and log why it stopped.",
+    "Four requests → three calls, one rejection",
+    "Check before calling."
+  ],
+  [
+    "Burst limit",
+    "Allow three calls per user in each fixed ten-second window starting at zero.",
+    "0,1,2,9,10 → allow, allow, allow, deny, allow",
+    "Key the counter by user and window."
+  ],
+  [
+    "Retry budget",
+    "Each attempt takes 200 ms. Allow 100 ms between attempts. Fit whole attempts within 750 ms.",
+    "Two attempts fit, three take 800 ms",
+    "Include delays only between attempts."
+  ],
+  [
+    "Rollback check",
+    "Define a release gate with minimum recall 90% and p95 below 800 ms.",
+    "Recall 94%, p95 850 ms → block",
+    "Both conditions must pass."
+  ],
+  [
+    "Evaluation report",
+    "Compare two classifiers using precision and recall. Require recall ≥ 80% then maximise precision.",
+    "A 8 TP,2 FP,2 FN vs B 9 TP,6 FP,1 FN → A",
+    "Use unrounded ratios."
+  ],
+  [
+    "Timed retest",
+    "Return all unique value pairs summing to a target, using distinct indices.",
+    "[1,2,3,2],4 → (1,3),(2,2)",
+    "Handle equal complements explicitly."
+  ],
+  [
+    "Daily failures",
+    "Write SQL to return dates with more than two failed calls, using UTC dates.",
+    "Three failures Monday and two Tuesday → Monday only",
+    "Filter failed calls before grouping."
+  ],
+  [
+    "Progress audit",
+    "Compute the longest run of days scoring at least 8 out of 10.",
+    "[8,9,6,10,8,9] → 3",
+    "Reset the run at a missed threshold."
+  ]
+]
+const $=id=>document.getElementById(id)
+const key='academy.self.assessment.2027.v1'
+const dates=Array.from({length:90},(_,i)=>new Date(Date.UTC(2027,0,i+1)))
+const format=i=>dates[i].toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',timeZone:'UTC'})
+let state={}, day=0, pending, writable=true
+function problem(i){
+  if(i<3)return special[i]
+  if(i>=87)return special[i-72]
+  const w=Math.floor((i-3)/7), d=(i-3)%7
+  if(d===5)return special[w+3]
+  if(d===6)return ['Sunday mock · '+weeks[w][0],weeks[w][6],'Give a concrete example, one failure case and a test.','Connect your answer to this week’s build — '+weeks[w][5]+'.']
+  return [weeks[w][2][d],...examples[w*5+d]]
 }
+function validate(data){
+  const record=x=>x&&typeof x==='object'&&!Array.isArray(x)
+  if(!record(data))throw Error()
+  if('version' in data){
+    if(data.version!==2||data.track!=='self-assessment-2027'||!record(data.days))throw Error()
+    data=data.days
+  }
+  const result={}
+  for(const [id,row] of Object.entries(data)){
+    if(!/^(0|[1-9][0-9]?)$/.test(id)||+id>89||!record(row))throw Error()
+    const entry={}
+    for(const [field,value] of Object.entries(row)){
+      if(['notes','answer'].includes(field)){
+        if(typeof value!=='string')throw Error()
+      }else if(field==='score'){
+        if(!Number.isInteger(value)||value<0||value>10)throw Error()
+      }else if(!/^[0-4]$/.test(field)||+field>=plan(+id).length-1||typeof value!=='boolean')throw Error()
+      entry[field]=value
+    }
+    result[id]=entry
+  }
+  return result
+}
+try{state=validate(JSON.parse(localStorage.getItem(key)||'{}'))}
+catch{writable=false;$('status').textContent='Stored data could not be read. Changes are temporary. Download a backup before leaving.'}
 function save(){
-  try{localStorage.setItem(key,JSON.stringify(state))}catch{$('status').textContent='Unable to save. Export before leaving.'}
+  try{
+    if(!writable)throw Error()
+    localStorage.setItem(key,JSON.stringify(state))
+    $('saved').textContent='Saved'
+  }catch{
+    $('saved').textContent='Unsaved'
+    $('status').textContent='Temporary changes only. Download progress before leaving.'
+  }
+}
+if(location.pathname==='/self-assessment'){
+  const link=document.createElement('a')
+  link.href='/'
+  link.textContent='Academy dashboard'
+  $('side').before(link)
+}
+const done=(i,s=state)=>plan(i).slice(1).every((_,j)=>s[i]?.[j])
+const started=(row)=>row && ('score' in row||Object.values(row).some(Boolean))
+const total=s=>dates.filter((_,i)=>done(i,s)).length
+function calendar(){
+  const m=$('month').selectedIndex, grid=$('days')
+  grid.replaceChildren()
+  for(const c of 'MTWTFSS'){
+    const l=document.createElement('small')
+    l.textContent=c
+    grid.append(l)
+  }
+  dates.forEach((date,i)=>{
+    if(date.getUTCMonth()!==m)return
+    const btn=document.createElement('button')
+    btn.textContent=date.getUTCDate()
+    if(date.getUTCDate()===1)btn.style.gridColumn=1+(date.getUTCDay()+6)%7
+    btn.className=(done(i)?'done':started(state[i])?'partial':'')+(day===i?' selected':'')
+    btn.setAttribute('aria-label',format(i)+(done(i)?' complete':''))
+    btn.setAttribute('aria-pressed',i===day)
+    btn.onclick=()=>{show(i);toggle(false)}
+    grid.append(btn)
+  })
+}
+function totals(){
+  const n=total(state)
+  $('count').textContent=n+' / 90 days'
+  $('meter').value=n
+  const minutes=plan(day).slice(1).reduce((a,t,j)=>a+(state[day]?.[j]?t[0]:0),0)
+  $('time').textContent=minutes+' / 90 min'
+  $('completion').textContent=done(day)?'Day complete':'Check each task as you finish.'
+  calendar()
 }
 function show(i){
   day=i
-  const [title,...tasks]=plan(day)
-  const entry=state[day]??={}
-  $('date').value=i
+  const [theme,...tasks]=plan(i)
+  const entry=state[i]??={}
+  const w=Math.floor((i-3)/7),d=(i-3)%7
+  $('month').selectedIndex=dates[i].getUTCMonth()
   $('prev').disabled=i===0
-  $('next').disabled=i===89
-  $('phase').textContent=(extra[i]?'CHECKPOINT':'WEEK '+(1+Math.floor((i-3)/7)))+' · 90 MIN'
-  $('topic').textContent=title
-  $('goal').textContent=extra[i]?'':'Weekly deliverable — '+weeks[Math.floor((i-3)/7)][5]
+  $('advance').disabled=$('next').disabled=i===89
+  $('advance').textContent=i===89?'Final day':'Next day'
+  $('stamp').textContent='Day '+(i+1)+' · '+format(i)
+  $('topic').textContent=theme
+  $('goal').textContent=extra[i]?'Checkpoint · 90 minutes':'Week '+(w+1)+' · '+weeks[w][5]
+  $('kind').textContent=extra[i]?'Daily challenge':d===6?'Mock question':d===5?'Build challenge':'Daily problem · Java'
+  $('duration').textContent=(extra[i]?tasks[(i===1||i===88)?1:0][0]:d===5?45:20)+' min · included'
+  const tuple=problem(i)
+  ;['challenge','prompt','example','hint'].forEach((id,j)=>$(id).textContent=tuple[j])
+  $('reveal').open=false
   $('tasks').replaceChildren()
   tasks.forEach(([minutes,task],j)=>{
     const label=document.createElement('label'),input=document.createElement('input'),time=document.createElement('b'),description=document.createElement('span')
@@ -404,21 +903,69 @@ function show(i){
     label.append(input,time,description)
     $('tasks').append(label)
   })
-  $('notes').value=entry.notes||''
-  $('notes').oninput=()=>{entry.notes=$('notes').value;save()}
+  for(const k of ['answer','notes','score']){
+    const field=$(k)
+    field.value=entry[k]??''
+    field.oninput=()=>{
+      if(k==='score'){
+        if(!field.validity.valid){field.value=entry[k]??'';return}
+        if(field.value==='')delete entry[k]
+        else entry[k]=Number(field.value)
+      }else entry[k]=field.value
+      save();calendar()
+    }
+  }
+  totals()
 }
-for(let i=0;i<90;i++)$('date').add(new Option('',i))
-$('date').onchange=()=>show(Number($('date').value))
+function toggle(on){
+  $('calendar').classList.toggle('visible',on)
+  $('open').setAttribute('aria-expanded',on)
+}
+$('open').onclick=()=>toggle(!$('calendar').classList.contains('visible'))
+$('month').onchange=calendar
 $('prev').onclick=()=>show(day-1)
 $('next').onclick=()=>show(day+1)
-$('resume').onclick=()=>{let i=0;while(i<89&&completed(i))i++;show(i)}
+$('advance').onclick=()=>{show(day+1);window.scrollTo(0,0)}
+function resume(){
+  const i=dates.findIndex((_,j)=>!done(j))
+  show(i<0?89:i)
+}
+$('resume').onclick=resume
 $('export').onclick=()=>{
+  const data={track:'self-assessment-2027',version:2,days:state}
   const a=document.createElement('a')
-  a.href=URL.createObjectURL(new Blob([JSON.stringify(state,null,2)],{type:'application/json'}))
+  a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}))
   a.download='self-assessment-2027.json'
   a.click()
   setTimeout(()=>URL.revokeObjectURL(a.href),1000)
 }
-totals()
-$('resume').click()
+$('upload').onclick=()=>$('file').click()
+$('file').onchange=async e=>{
+  const file=e.target.files[0]
+  e.target.value=''
+  if(!file)return
+  pending=null
+  try{
+    pending=validate(JSON.parse(await file.text()))
+    const count=Object.values(pending).filter(started).length
+    if(!count)throw Error()
+    $('summary').textContent='Backup contains '+total(pending)+' completed days and activity on '+count+' days. Currently completed here: '+total(state)+'.'
+    $('confirm').showModal()
+  }catch{
+    pending=null
+    $('status').textContent='Choose a non-empty Self Assessment JSON backup. Current progress is unchanged.'
+  }
+}
+$('cancel').onclick=()=>{$('confirm').close();pending=null}
+$('restore').onclick=()=>{
+  if(!pending)return
+  state=pending
+  pending=null
+  $('confirm').close()
+  $('status').textContent='Progress restored.'
+  writable=true
+  save();resume()
+}
+resume()
 </script></body></html>
+
