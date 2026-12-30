@@ -22,6 +22,10 @@ def init():
             for d,t in enumerate(m['tasks']):
                 c.execute('INSERT OR IGNORE INTO lessons VALUES(?,?,?,?,?,?,?,?)',(f'{w}-{d}',w,d,m['title'],t,m['theory'],m['code'],json.dumps(m['qa'])))
 init()
+@app.get('/self-assessment', include_in_schema=False)
+def self_assessment():
+    return FileResponse(ROOT / 'self-assessment' / 'index.html')
+
 @app.get('/')
 def home(): return FileResponse(ROOT/'index.html')
 @app.get('/api/progress')
