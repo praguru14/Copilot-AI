@@ -1,4 +1,6 @@
 # Applied AI Engineering Academy — SQLite edition
+[Self Assessment](self-assessment/README.md) · January–March 2027 · 90 minutes a day. Start the app and select **Self Assessment** or open http://127.0.0.1:8000/self-assessment.
+
 Single-user local app. Python 3.10+ required. From this folder:
 
     python -m venv .venv
